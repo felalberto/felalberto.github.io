@@ -1,7 +1,7 @@
 'use strict';
 const Pack=LessonPack,C=Pack.curriculum,$=id=>document.getElementById(id);
 const coreCount=C.core.length, finalTasks=Pack.finalTasks, sectionInfo=Pack.sections, copy=Pack.copy;
-const model=q=>{const adapter=Pack.models[q.model];if(!adapter)throw Error('Missing model adapter: '+q.model);return adapter};
+const adapterFor=q=>{const adapter=Pack.models[q.model];if(!adapter)throw Error('Missing model adapter: '+q.model);return adapter};
 const lesson=id=>C.lesson(id);
 
 const bags={},seenByLesson={},cleared=new Set(),runs=new Map(),evidence=[],checkpoints=[],shop={coins:10,orders:0};
@@ -52,13 +52,13 @@ function startPhase(phase,{newRound=false}={}){
  renderTask();if(phase==='do')playDemo();
 }
 function stepText(){
- const q=question(),m=model(q);
+ const q=question(),m=adapterFor(q);
  if(run.phase==='do')return run.demoDone?'Model complete · '+q.explain:'Watch '+Pack.mentor+' build the representation, then connect it to the equation.';
  if(run.phase==='we')return 'Guided practice · '+m.guide(q)+' Complete the remaining mathematical evidence.';
  return (run.final?'Checkpoint':'Independent '+copy.taskLower)+' · Build the model and write your mathematical evidence. No hints.';
 }
 function renderTask(){
- const q=question(),m=model(q);
+ const q=question(),m=adapterFor(q);
  if(run.completed){showCompletion();return}
  ['lessonView','evidenceView'].forEach(x=>$(x).hidden=true);$('gameView').hidden=false;$('gameLayout').hidden=false;$('complete').hidden=true;
  $('phaseTrack').replaceChildren();['do','we','you'].forEach((v,i)=>{const s=make('div','step'+(run.phase===v?' current':i<['do','we','you'].indexOf(run.phase)?' done':''),['I Do','We Do','You Do'][i]);$('phaseTrack').append(s)});
@@ -72,28 +72,28 @@ function renderTask(){
 }
 function buildControls(){
  const q=question(),root=$('modelControls');root.replaceChildren();
- const m=model(q);
+ const m=adapterFor(q);
  run.values.forEach((v,i)=>{const cell=make('div','control-cell'),title=m.label(q,i);
   cell.append(make('span','label',title),make('b','val',''));const controls=make('div','btns');
   for(const n of m.steps(q,i)){let btn=make('button','',n>0?'+'+n:'−'+Math.abs(n));btn.type='button';btn.dataset.delta=String(n);btn.setAttribute('aria-label',m.aria(q,i,n));btn.addEventListener('click',()=>changeModel(i,n,'delta'));controls.append(btn)}
   cell.append(controls);root.append(cell);
  });
 }
-function initialAnswers(q,phase){return q.fields.map((f,i)=>phase==='we'?(model(q).guideAnswer?.(q,f,i)??f.guide??''):'')}
+function initialAnswers(q,phase){return q.fields.map((f,i)=>phase==='we'?(adapterFor(q).guideAnswer?.(q,f,i)??f.guide??''):'')}
 function buildEvidence(){
- const q=question(),root=$('options');root.replaceChildren();$('choiceQuestion').textContent=model(q).evidenceTitle?.(q)||'Show your mathematical thinking';
+ const q=question(),root=$('options');root.replaceChildren();$('choiceQuestion').textContent=adapterFor(q).evidenceTitle?.(q)||'Show your mathematical thinking';
  q.fields.forEach((field,i)=>{const cell=make('div','evidence-field'),label=make('label','',field.label),input=make('input','answer-input');input.id='answer-'+i;input.type='text';input.placeholder=field.placeholder||'';input.autocomplete='off';input.spellcheck=false;input.maxLength=160;input.value=run.answers[i]||'';label.htmlFor=input.id;
-  cell.append(label);model(q).decorateEvidence?.({q,field,i,cell,input,make,refresh:refreshModel});
+  cell.append(label);adapterFor(q).decorateEvidence?.({q,field,i,cell,input,make,refresh:refreshModel});
   input.addEventListener('input',()=>{run.answers[i]=input.value;run.responseChecks=null;refreshFields();updateActions()});input.addEventListener('change',()=>{run.actionTrace.push({action:'constructed-response',field:i,value:input.value.slice(0,160)})});cell.append(input);root.append(cell);
  });refreshFields();
 }
 function refreshFields(){[...$('options').children].forEach((cell,i)=>{let input=cell.querySelector('input');if(!input)return;input.disabled=run.locked||run.phase==='do';if(input.value!==(run.answers[i]||''))input.value=run.answers[i]||'';cell.classList.toggle('incorrect',run.responseChecks?.[i]===false);cell.classList.toggle('correct',run.responseChecks?.[i]===true)})}
-function maxAt(q,i){return model(q).max(q,i)}
-function minAt(q,i){return model(q).min?.(q,i)??0}
+function maxAt(q,i){return adapterFor(q).max(q,i)}
+function minAt(q,i){return adapterFor(q).min?.(q,i)??0}
 function refreshModel(gesture=0){
  const q=question();
- [...$('modelControls').children].forEach((cell,i)=>{cell.querySelector('.val').textContent=model(q).value(q,run.values[i],i);cell.querySelectorAll('button').forEach(b=>{let delta=Number(b.dataset.delta);b.disabled=run.locked||run.phase==='do'||(delta<0?run.values[i]===minAt(q,i):run.values[i]===maxAt(q,i))})});
- $('modelTotal').textContent=model(q).total(q,run.values);
+ [...$('modelControls').children].forEach((cell,i)=>{cell.querySelector('.val').textContent=adapterFor(q).value(q,run.values[i],i);cell.querySelectorAll('button').forEach(b=>{let delta=Number(b.dataset.delta);b.disabled=run.locked||run.phase==='do'||(delta<0?run.values[i]===minAt(q,i):run.values[i]===maxAt(q,i))})});
+ $('modelTotal').textContent=adapterFor(q).total(q,run.values);
  $('shopCoins').textContent=shop.coins;$('shopOrders').textContent=shop.orders;refreshFields();if(workbench)workbench.draw(q,run.values,run.phase,gesture);
 }
 function changeModel(i,n,mode='delta'){
@@ -115,7 +115,7 @@ function updateActions(){
 function showFeedback(){const f=run.feedback;$('feedback').hidden=!f;if(f){$('feedback').textContent=f.text;$('feedback').className='feedback'+(f.ok?'':' bad')}}
 function playDemo(){
  cancelDemo();const token=demoToken,q=question();run.demoDone=false;run.demoPaused=false;run.responseChecks=null;run.choice=null;run.answers=initialAnswers(q,'do');run.values=q.initial.slice();$('phaseText').textContent='I Do · Start with the given quantities.';refreshModel(.35);updateActions();
- let snapshots=[],v=q.initial.slice();let stride=model(q).demoStride?.(q)??1;
+ let snapshots=[],v=q.initial.slice();let stride=adapterFor(q).demoStride?.(q)??1;
  for(let i=0;i<v.length;i++){
   while(v[i]!==q.answer[i]){let step=Math.min(stride,Math.abs(q.answer[i]-v[i]));v[i]+=Math.sign(q.answer[i]-v[i])*step;snapshots.push(v.slice())}
  }
@@ -124,7 +124,7 @@ function playDemo(){
  let j=0;const tick=()=>{
   if(token!==demoToken||view!=='game'||run.phase!=='do')return;
   if(run.demoPaused){demoTimer=setTimeout(tick,150);return}
-  if(j<snapshots.length){run.values=snapshots[j++].slice();$('phaseText').textContent='I Do · '+model(q).demo(q,run.values);refreshModel((1+Math.sin(j*1.4))*.65);demoTimer=setTimeout(tick,ms)}
+  if(j<snapshots.length){run.values=snapshots[j++].slice();$('phaseText').textContent='I Do · '+adapterFor(q).demo(q,run.values);refreshModel((1+Math.sin(j*1.4))*.65);demoTimer=setTimeout(tick,ms)}
   else{run.demoDone=true;run.answers=C.E.examples(q);$('phaseText').textContent='Model complete · '+q.explain;refreshModel(.1);updateActions();demoTimer=null}
  };
  demoTimer=setTimeout(tick,650);
@@ -138,7 +138,7 @@ function submit(){
  run.responseChecks=response.fields;run.attempt++;let before=run.checkpoint;
  if(run.phase==='you'&&!run.final){if(correct&&run.attempt===1)run.independent.add(q.signature);run.checkpoint=C.score(run.checkpoint,correct,run.attempt);if(run.checkpoint.status==='active'&&run.order>=C.RULES.maxOrders&&correct){run.checkpoint.status='review';run.checkpoint.reason=C.RULES.maxOrders+' '+copy.pluralLower+' completed without the promotion streak.'}}
  const cp=run.checkpoint;
- const event={packId:Pack.id,lessonKey:Pack.id+'.'+run.id,sourceLesson:lesson(run.id).source??null,lesson:run.id,objective:lesson(run.id).objective,standard:lesson(run.id).standard,phase:run.final?'Unit checkpoint':run.phase==='we'?'We Do':'You Do',difficulty:C.LEVELS[run.tier],round:run.round,order:run.order,problem:q.prompt,signature:q.signature,model:q.model,denominator:q.denom??null,modelSummary:model(q).total(q,run.values),modelComponents:run.values.map((v,i)=>({label:model(q).label(q,i),value:v,display:model(q).value(q,v,i)})),errorType:correct?null:!modelOk&&!reasonOk?'model-and-response':!modelOk?'model':'response',submittedModel:run.values.slice(),constructedResponses:run.answers.slice(),responseChecks:response.fields.slice(),chosenReasoning:run.answers.join(' · '),transfer:q.transfer,attempt:run.attempt,hintUsed:run.hintUsed,modelCorrect:modelOk,reasoningCorrect:reasonOk,correct,firstAttemptCorrect:run.phase==='you'&&correct&&run.attempt===1,coinsBefore:run.phase==='you'&&!run.final?before.coins:null,coinsAfter:run.phase==='you'&&!run.final?cp.coins:null,streakAfter:run.phase==='you'&&!run.final?cp.streak:null,outcome:run.phase==='you'&&cp.status==='review'?'Targeted review':correct?(run.attempt===1?'Correct first attempt':'Corrected'):'Retry required',actions:run.actionTrace.map(a=>({...a}))};
+ const event={packId:Pack.id,lessonKey:Pack.id+'.'+run.id,sourceLesson:lesson(run.id).source??null,lesson:run.id,objective:lesson(run.id).objective,standard:lesson(run.id).standard,phase:run.final?'Unit checkpoint':run.phase==='we'?'We Do':'You Do',difficulty:C.LEVELS[run.tier],round:run.round,order:run.order,problem:q.prompt,signature:q.signature,model:q.model,denominator:q.denom??null,modelSummary:adapterFor(q).total(q,run.values),modelComponents:run.values.map((v,i)=>({label:adapterFor(q).label(q,i),value:v,display:adapterFor(q).value(q,v,i)})),errorType:correct?null:!modelOk&&!reasonOk?'model-and-response':!modelOk?'model':'response',submittedModel:run.values.slice(),constructedResponses:run.answers.slice(),responseChecks:response.fields.slice(),chosenReasoning:run.answers.join(' · '),transfer:q.transfer,attempt:run.attempt,hintUsed:run.hintUsed,modelCorrect:modelOk,reasoningCorrect:reasonOk,correct,firstAttemptCorrect:run.phase==='you'&&correct&&run.attempt===1,coinsBefore:run.phase==='you'&&!run.final?before.coins:null,coinsAfter:run.phase==='you'&&!run.final?cp.coins:null,streakAfter:run.phase==='you'&&!run.final?cp.streak:null,outcome:run.phase==='you'&&cp.status==='review'?'Targeted review':correct?(run.attempt===1?'Correct first attempt':'Corrected'):'Retry required',actions:run.actionTrace.map(a=>({...a}))};
  evidence.push(event);
  if(run.final){run.locked=true;finalState.attempts.push({key:run.finalKey,lesson:run.id,signature:q.signature,operation:q.operation,correct,modelCorrect:modelOk,responseChecks:response.fields});if(correct)finalState.passed.add(run.finalKey);run.feedback={ok:correct,text:correct?'Checkpoint cleared! '+q.explain:'Not cleared yet. '+(!modelOk?'Recheck the model. ':'')+(!reasonOk?'Recheck your written evidence. ':'')+'This topic will be available for a fresh retry after the challenge.'};refreshModel();updateChallenge();updateActions();showFeedback();return}
  if(run.phase==='you'&&cp.status!=='active')checkpoints.push({lesson:run.id,tier:C.LEVELS[run.tier],round:run.round,...cp});
@@ -191,7 +191,7 @@ $('lessonsNav').addEventListener('click',()=>showView('lessons'));$('backLessons
 $('nextLesson').addEventListener('click',()=>{if(run.completed&&!lesson(run.id).optional&&C.nextCore(run.id)!==null)openLesson(C.nextCore(run.id))});
 $('pause').addEventListener('click',()=>{if(run?.phase==='do'&&!run.demoDone){run.demoPaused=!run.demoPaused;updateActions()}});
 $('replay').addEventListener('click',playDemo);$('primary').addEventListener('click',submit);
-$('hint').addEventListener('click',()=>{if(run.phase==='we'&&!run.locked){run.hintUsed=true;$('phaseText').textContent='Hint · '+stepText()+' Remember: '+model(question()).hint(question())}});
+$('hint').addEventListener('click',()=>{if(run.phase==='we'&&!run.locked){run.hintUsed=true;$('phaseText').textContent='Hint · '+stepText()+' Remember: '+adapterFor(question()).hint(question())}});
 $('reset').addEventListener('click',()=>{if(!run.locked&&run.phase!=='do'){run.values=(run.phase==='we'?question().guide:question().initial).slice();run.choice=null;run.answers=initialAnswers(question(),run.phase);run.responseChecks=null;run.actionTrace.push({action:'reset'});refreshModel();updateActions()}});
 $('mapLink').addEventListener('click',e=>{if((runs.size||evidence.length)&&!window.confirm('Leave this lesson pack? Progress will reset when you leave.'))e.preventDefault()});
 $('unitEyebrow').textContent=Pack.label;
