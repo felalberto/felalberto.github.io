@@ -1,34 +1,64 @@
-// Unit-level game, gradual-release, challenge-gate and shop-economy checks.
+// Unit-level checks for adaptive checkpoints, tiered instructional models, and the shop economy.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 class El{constructor(){this.children=[];this.style={};this.hidden=false;this.disabled=false;this.textContent='';this.attrs={};}replaceChildren(...v){this.children=v}append(...v){this.children.push(...v)}setAttribute(k,v){this.attrs[k]=v}addEventListener(){}}
 const script=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8').split('<script>')[1].split('</script>')[0].split('// input bindings')[0],els={},ctx=vm.createContext({document:{getElementById:id=>els[id]??(els[id]=new El()),createElement:()=>new El(),createTextNode:s=>s},Math,Float32Array});const run=code=>vm.runInContext(code,ctx);run(script);
+const read=code=>JSON.parse(run('JSON.stringify('+code+')'));
 function solve(){run('while(total()<scenario.target){const k=counts.findIndex(n=>n<scenario.d);adjust(k,1)}while(total()>scenario.target){const k=counts.findLastIndex(n=>n>0);adjust(k,-1)}submit()')}
-function train(){assert.equal(run('phase'),'do');const key=run('scenario.key');assert.equal(els.demoNextBtn.disabled,true);run('for(let j=0;j<200;j++)tickDemo(.4)');assert.equal(run('demoDone'),true);assert.equal(run('total()'),run('scenario.target'));assert.equal(els.demoNextBtn.disabled,false);run('playDemo()');assert.equal(run('total()'),0);run('for(let j=0;j<200;j++)tickDemo(.4)');run("startPhase('we')");assert.notEqual(run('scenario.key'),key);assert.ok(run('seed')>0);assert.equal(run('total()'),run('seed'));const trainingCoins=run('shop.coins'),trainingDough=run('shop.dough');solve();assert.equal(run('events.at(-1).phase'),'We Do');assert.equal(run('shop.coins'),trainingCoins);assert.equal(run('shop.dough'),trainingDough);run('submit()');assert.equal(run('phase'),'you');assert.equal(run('challengeCoins'),4);assert.equal(run('total()'),0);assert.equal(els.hintBtn.hidden,true);assert.equal(run('roundDeck.length'),5);assert.equal(run('new Set(roundDeck.map(p=>p.signature)).size'),5);assert.equal(run('roundDeck.map(p=>p.difficulty).sort().join(",")'),'medium,medium,mild,mild,spicy');assert.ok(els.difficultyBadge.textContent.includes(run('DIFFICULTIES[scenario.difficulty].label')));assert.equal(run('roundDeck.some(p=>usedByStation[index].map(j=>makeScenario(index,stations[index].pool[j]).signature).includes(p.signature))'),false);}
-function replenishIfNeeded(){if(run('servedOrder'))return;const n=run('events.length'),score=run('challengeCoins');assert.equal(run('events.at(-1).deliveryStatus'),'awaiting stock');run('submit();for(let j=0;j<200;j++)move(.05);interact()');assert.equal(run('pantryOpen'),true);run('for(let j=0;j<3;j++)restock();closePantry();for(let j=0;j<200;j++)move(.05);interact();submit()');assert.equal(run('servedOrder'),true);assert.equal(run('events.length'),n);assert.equal(run('challengeCoins'),score);}
-run('buildLabels();updateHud()');assert.equal(els.worldLabels.children.length,3);assert.equal(els.interactBtn.disabled,true);run('interact()');assert.equal(run('active'),false);
-run('go(stations[index].x,-1.56);for(let j=0;j<200;j++)move(.05);interact()');train();
-// Failure: two independently incorrect attempts deplete the starting balance.
-run('submit()');assert.equal(run('challengeCoins'),1);assert.equal(run('challengeFailed'),false);run('submit()');assert.equal(run('challengeCoins'),0);assert.equal(run('challengeFailed'),true);assert.equal(els.serveBtn.textContent,'Return to I Do');assert.equal(run('challengeHistory.at(-1).result'),'Retrain');run('submit()');assert.equal(run('index'),0);assert.equal(run('phase'),'do');train();assert.equal(run('challengeRound'),2);
-// Failure: two errors distributed across a full round leave 18 coins, below the gate.
-for(let j=1;j<=5;j++){if(j>1)run('submit()');assert.equal(run('youOrder'),j);if(j===2||j===4)run('submit()');solve();replenishIfNeeded();assert.equal(run('servedOrder'),true);}
-assert.equal(run('challengeCoins'),18);assert.equal(run('challengeFailed'),true);assert.equal(run('challengeHistory.at(-1).ordersDelivered'),5);run('submit()');assert.equal(run('index'),0);assert.equal(run('phase'),'do');train();assert.equal(run('challengeRound'),3);
-// Pass prep with one incorrect attempt and no stock available: score and math are not duplicated at delivery.
-run('shop.dough=0;submit()');assert.equal(run('challengeCoins'),1);solve();assert.equal(run('challengeCoins'),5);assert.equal(run('servedOrder'),false);replenishIfNeeded();assert.equal(run('challengeCoins'),5);for(let j=2;j<=5;j++){run('submit()');assert.equal(run('youOrder'),j);solve();replenishIfNeeded()}
-assert.equal(run('challengeCoins'),21);assert.equal(run('challengePassed'),true);assert.equal(run('challengeHistory.at(-1).result'),'Passed');assert.equal(els.serveBtn.textContent,'Next station');run('submit()');assert.equal(run('index'),1);
-// Complete remaining stations with fresh independent orders.
-for(let i=1;i<=2;i++){run('go(stations[index].x,-1.56);for(let j=0;j<200;j++)move(.05);interact()');assert.equal(run('index'),i);train();const keys=[];for(let j=1;j<=5;j++){if(j>1)run('submit()');keys.push(run('scenario.key'));solve();replenishIfNeeded();}assert.equal(new Set(keys).size,5);assert.equal(run('challengeCoins'),24);assert.equal(run('challengePassed'),true);run('submit()')}
-assert.equal(run('finished'),true);run('dashboard()');assert.equal(els.passedMetric.textContent,3);assert.equal(run('challengeHistory.filter(r=>r.result==="Retrain").length'),2);assert.equal(run('shiftStats.served'),20);assert.equal(run('shop.customers'),20);assert.equal(run('events.filter(e=>e.phase==="We Do"&&e.challengeCoinChange!==undefined).length'),0);
-run('shop.coins=20;buyUpgrade("rack");buyUpgrade("oven")');assert.equal(run('shop.coins'),6);const dough=run('shop.dough');run('newShift()');assert.equal(run('shop.dough'),dough+3);assert.equal(run('shop.coins'),6);assert.equal(run('shop.customers'),20);assert.equal(run('shiftStats.served'),0);assert.equal(run('shop.upgrades.oven'),true);assert.equal(run('shift'),2);
-assert.equal(run('cubeGeom().length'),216);let p=run('point(mul(perspective(.73,1.4,.1,160),look([6,14,18],[0,0,0])),[0,0,0])');assert.ok(Math.abs(p[0]/p[3])<.001&&Math.abs(p[1]/p[3])<.001);
-// Exercise every bank item and many shuffled rounds. All tasks use supported meshes, positive targets,
-// at most three trays, and a measurable difficulty distinction.
-for(let station=0;station<3;station++){
- const stats=JSON.parse(run(`JSON.stringify(Object.fromEntries(Object.entries(independentBanks[${station}]).map(([k,bank])=>[k,{count:bank.length,unique:new Set(bank.map(p=>p.signature)).size,valid:bank.every(p=>[3,4,6,8].includes(p.d)&&p.target>0&&p.target<=3*p.d&&Math.max(p.a,p.target)<=3*p.d&&(k==='mild'?(p.target<=p.d&&p.c===0&&(${station}!==2||p.a<=p.d)):k==='medium'?(p.c===0&&(${station}===2?p.a>p.d&&p.target<p.d:p.target>p.d)):p.c>0)&&p.target===(${station}===0?p.a*p.b+p.c:${station}===1?p.a+p.b+p.c:p.a-p.b-p.c))}])) )`));
- for(const v of Object.values(stats)){assert.ok(v.count>=6);assert.equal(v.count,v.unique);assert.equal(v.valid,true)}
- const layouts=new Set(),sets=new Set();let prev=[];
- for(let n=0;n<60;n++){const deck=JSON.parse(run(`JSON.stringify(draftRound(${station}))`));assert.equal(deck.length,5);assert.equal(new Set(deck.map(p=>p.signature)).size,5);assert.equal(deck.map(p=>p.difficulty).sort().join(','),'medium,medium,mild,mild,spicy');assert.ok(deck.every(p=>!prev.includes(p.signature)));prev=deck.map(p=>p.signature);layouts.add(deck.map(p=>p.difficulty).join(','));sets.add([...prev].sort().join(','));}
- assert.ok(layouts.size>=5);assert.ok(sets.size>=5);
+function train(level){
+ assert.equal(run('phase'),'do');assert.equal(run('currentLevel()'),level);assert.equal(run('scenario.difficulty'),level);const key=run('scenario.signature');
+ assert.equal(els.demoNextBtn.disabled,true);run('for(let j=0;j<500;j++)tickDemo(.4)');assert.equal(run('demoDone'),true);assert.equal(run('total()'),run('scenario.target'));assert.equal(run('demoFrames.at(-2).n'),run('scenario.target'));assert.equal(els.demoNextBtn.disabled,false);
+ run('playDemo()');assert.equal(run('total()'),0);run('for(let j=0;j<500;j++)tickDemo(.4)');run("startPhase('we')");
+ const we=run('scenario.signature');assert.notEqual(we,key);assert.equal(run('scenario.difficulty'),level);assert.ok(run('seed')>0);assert.equal(run('total()'),run('seed'));assert.notEqual(run('seed'),run('scenario.target'));
+ if(level==='spicy')assert.equal(run('seed'),run('index===0?scenario.a*scenario.b:index===1?scenario.a+scenario.b:scenario.a-scenario.b'));
+ const trainingCoins=run('shop.coins'),trainingDough=run('shop.dough');solve();
+ assert.equal(run('events.at(-1).phase'),'We Do');assert.equal(run('events.at(-1).difficulty'),level);assert.equal(run('events.at(-1).challengeCoinChange'),undefined);
+ assert.equal(run('shop.coins'),trainingCoins);assert.equal(run('shop.dough'),trainingDough);run('submit()');
+ assert.equal(run('phase'),'you');assert.equal(run('challengeCoins'),6);assert.equal(run('streak'),0);assert.equal(run('total()'),0);assert.equal(els.hintBtn.hidden,true);assert.notEqual(run('scenario.signature'),we);assert.notEqual(run('scenario.signature'),key);assert.equal(run('scenario.difficulty'),level);
 }
-assert.equal(run('events.filter(e=>e.phase==="You Do"&&!e.difficulty).length'),0);
-assert.equal(run('challengeHistory.every(r=>r.difficultyMix.length===5)'),true);
-console.log('PASS: 5 randomized mixed-difficulty You Do orders, three tiered problem banks, no duplicates across adjacent rounds; penalties; zero-balance restart; end-of-round gate; one-error pass; stock recovery without duplicated points; three station clears; unscored I/We Do; separate shop economy.');
+function replenishIfNeeded(){
+ if(run('servedOrder'))return;const n=run('events.length'),score=run('challengeCoins'),streak=run('streak'),delivered=run('deliveredInRound');
+ assert.equal(run('events.at(-1).deliveryStatus'),'awaiting stock');run('submit();for(let j=0;j<200;j++)move(.05);interact()');assert.equal(run('pantryOpen'),true);
+ run('for(let j=0;j<3;j++)restock();closePantry();for(let j=0;j<200;j++)move(.05);interact();submit()');
+ assert.equal(run('servedOrder'),true);assert.equal(run('events.length'),n);assert.equal(run('challengeCoins'),score);assert.equal(run('streak'),streak);assert.equal(run('deliveredInRound'),delivered+1);
+}
+function correct(){solve();replenishIfNeeded();assert.equal(run('servedOrder'),true)}
+function nextSame(level){const key=run('scenario.signature');assert.equal(run('tierPassed'),false);run('submit()');assert.equal(run('phase'),'you');assert.equal(run('currentLevel()'),level);assert.notEqual(run('scenario.signature'),key);assert.equal(run('total()'),0);assert.equal(run('attempt'),0)}
+function wrongThenCorrect(){
+ const old=run('challengeCoins');run('submit()');assert.equal(run('challengeFailed'),false);assert.equal(run('streak'),0);assert.equal(run('challengeCoins'),old-3);
+ correct();assert.equal(run('events.at(-1).firstAttemptCorrect'),false);assert.equal(run('events.at(-1).challengeCoinChange'),0);assert.equal(run('streak'),0);assert.equal(run('challengeCoins'),old-3);
+}
+function unlock(level){assert.equal(run('tierPassed'),true);assert.equal(run('streak'),2);run('submit()');assert.equal(run('phase'),'you');assert.equal(run('currentLevel()'),level);assert.equal(run('scenario.difficulty'),level);assert.equal(run('challengeCoins'),6);assert.equal(run('streak'),0);assert.equal(run('missStreak'),0);assert.equal(run('youOrder'),1);assert.equal(run('checkpointTraining'),false);}
+function enterStation(){run('go(stations[index].x,-1.56);for(let j=0;j<200;j++)move(.05);interact()');assert.equal(run('active'),true);train('mild')}
+function clearTier(level){correct();assert.equal(run('streak'),1);assert.equal(run('tierPassed'),false);nextSame(level);correct();assert.equal(run('challengeCoins'),14);assert.equal(run('streak'),2);assert.equal(run('tierPassed'),true)}
+// Check all banks' arithmetic and animation limits, plus shuffled bags and nonrepeating draws, before play.
+for(let i=0;i<3;i++){
+ const stats=read(`Object.fromEntries(Object.entries(independentBanks[${i}]).map(([k,bank])=>[k,{count:bank.length,unique:new Set(bank.map(p=>p.signature)).size,valid:bank.every(p=>[3,4,6,8].includes(p.d)&&p.target>0&&p.target<=3*p.d&&Math.max(p.a,p.target)<=3*p.d&&(k==='mild'?(p.target<=p.d&&p.c===0&&(${i}!==2||p.a<=p.d)):k==='medium'?(p.c===0&&(${i}===2?p.a>p.d&&p.target<p.d:p.target>p.d)):p.c>0)&&p.target===(${i}===0?p.a*p.b+p.c:${i}===1?p.a+p.b+p.c:p.a-p.b-p.c))}]))`);
+ for(const [level,v] of Object.entries(stats)){
+  assert.ok(v.count>=6);assert.equal(v.count,v.unique);assert.equal(v.valid,true);
+  const unique=new Set(),recent=[];for(let n=0;n<v.count+4;n++){const q=read(`tierScenarioFor(${i},'${level}')`);assert.equal(q.difficulty,level);assert.ok(!recent.includes(q.signature));if(n<v.count){assert.ok(!unique.has(q.signature));unique.add(q.signature)}recent.push(q.signature);if(recent.length>4)recent.shift();}
+  assert.equal(unique.size,v.count);
+ }
+ // Every I Do animation ends at the exact result, without a snap on its last frame.
+ assert.equal(run(`(()=>{const oldIndex=index,oldScenario=scenario;index=${i};const ok=Object.values(independentBanks[index]).flat().every(p=>{scenario=p;buildDemo();return demoFrames.at(-1).n===p.target&&demoFrames.at(-2).n===p.target&&demoFrames.every(f=>f.n>=0&&f.n<=3*p.d)});index=oldIndex;scenario=oldScenario;return ok})()`),true);
+}
+// Reset draw bags after exercising them.
+run('questionBags.forEach(o=>Object.values(o).forEach(b=>{b.used.clear();b.recent=[]}));buildLabels();updateHud()');assert.equal(els.worldLabels.children.length,3);assert.equal(els.interactBtn.disabled,true);run('interact()');assert.equal(run('active'),false);enterStation();
+// Mild: wrong then corrected doesn't award coins or streak. Two fresh first tries advance.
+wrongThenCorrect();nextSame('mild');run('shop.dough=0');correct();assert.equal(run('challengeCoins'),7);assert.equal(run('streak'),1);nextSame('mild');correct();assert.equal(run('challengeCoins'),11);assert.equal(run('tierPassed'),true);assert.equal(run('index'),0);assert.equal(els.serveBtn.textContent,'Unlock Medium');unlock('medium');
+// Medium: a 1/2 outcome stays Medium. Reward cap prevents farming; later correct answers still earn streak credit.
+correct();nextSame('medium');wrongThenCorrect();nextSame('medium');correct();assert.equal(run('challengeCoins'),11);nextSame('medium');wrongThenCorrect();nextSame('medium');correct();assert.equal(run('challengeCoins'),8);assert.equal(run('events.at(-1).challengeCoinChange'),0);nextSame('medium');correct();assert.equal(run('challengeCoins'),8);assert.equal(run('tierPassed'),true);unlock('spicy');
+// Spicy: two consecutive first-attempt misses, even if a prior missed question was corrected, require targeted review.
+correct();nextSame('spicy');wrongThenCorrect();nextSame('spicy');run('submit()');assert.equal(run('challengeFailed'),true);assert.equal(run('challengeCoins'),4);assert.equal(run('challengeHistory.at(-1).reason'),'Two consecutive orders missed on the first attempt');assert.equal(els.serveBtn.textContent,'Return to I Do');
+run('submit()');assert.equal(run('phase'),'do');assert.equal(run('tierIndex'),2);assert.equal(run('index'),0);assert.equal(els.tierTrack.children[0].textContent,'✓ Mild');assert.equal(els.tierTrack.children[1].textContent,'✓ Medium');train('spicy');assert.equal(run('challengeRound'),2);
+// Zero coins on a single repeatedly missed question also causes targeted review.
+run('submit();submit()');assert.equal(run('challengeCoins'),0);assert.equal(run('challengeFailed'),true);assert.equal(run('challengeHistory.at(-1).reason'),'Challenge balance reached zero');run('submit()');assert.equal(run('tierIndex'),2);train('spicy');assert.equal(run('challengeRound'),3);clearTier('spicy');assert.equal(run('challengePassed'),true);assert.equal(els.serveBtn.textContent,'Next station');run('submit()');assert.equal(run('index'),1);assert.equal(run('tierIndex'),0);
+// A correct streak without the minimum wallet must retrain the CURRENT tier, not unlock.
+enterStation();correct();nextSame('mild');wrongThenCorrect();nextSame('mild');correct();nextSame('mild');wrongThenCorrect();nextSame('mild');correct();nextSame('mild');wrongThenCorrect();nextSame('mild');correct();nextSame('mild');correct();assert.equal(run('challengeCoins'),5);assert.equal(run('streak'),2);assert.equal(run('challengeFailed'),true);assert.equal(run('challengeHistory.at(-1).reason'),'Correct streak but balance below minimum');run('submit()');train('mild');clearTier('mild');unlock('medium');clearTier('medium');unlock('spicy');clearTier('spicy');run('submit()');assert.equal(run('index'),2);
+// Finish remaining station; verify dashboard, passed checkpoints, unscored practice and upgrades.
+enterStation();clearTier('mild');unlock('medium');clearTier('medium');unlock('spicy');clearTier('spicy');run('submit()');assert.equal(run('finished'),true);run('dashboard()');assert.equal(els.passedMetric.textContent,3);assert.equal(run('challengeHistory.filter(r=>r.result==="Passed").length'),9);assert.equal(run('challengeHistory.filter(r=>r.result==="Retrain").length'),3);
+assert.equal(run('events.filter(e=>e.phase==="We Do"&&e.challengeCoinChange!==undefined).length'),0);
+assert.equal(run('challengeHistory.every(r=>LEVELS.includes(r.difficulty))'),true);
+assert.equal(run('events.filter(e=>e.phase==="You Do").every(e=>e.difficulty&&Number.isInteger(e.streakAfter))'),true);
+const served=run('shop.customers');run('shop.coins=20;buyUpgrade("rack");buyUpgrade("oven")');assert.equal(run('shop.coins'),6);const dough=run('shop.dough');run('newShift()');assert.equal(run('shop.dough'),dough+3);assert.equal(run('shop.coins'),6);assert.equal(run('shop.customers'),served);assert.equal(run('shiftStats.served'),0);assert.equal(run('tierIndex'),0);assert.equal(run('shop.upgrades.oven'),true);assert.equal(run('shift'),2);
+assert.equal(run('cubeGeom().length'),216);let p=run('point(mul(perspective(.73,1.4,.1,160),look([6,14,18],[0,0,0])),[0,0,0])');assert.ok(Math.abs(p[0]/p[3])<.001&&Math.abs(p[1]/p[3])<.001);
+console.log('PASS: adaptive difficulty; 2 consecutive first-try successes; same-tier corrections; capped rewards; targeted review after misses, depleted coins, or insufficient balance; checkpoint preservation; tiered demos; fresh question bags; stock recovery; three station clears and upgrades.');
