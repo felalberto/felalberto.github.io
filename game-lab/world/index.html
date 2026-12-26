@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Learning City · Grade 4 Math | CodeBronx</title>
+<style>
+:root{--night:#142e36;--navy:#203a42;--cream:#faf6e9;--ink:#213c3b;--muted:#61726b;--gold:#f8c366;--line:#d8d9c8;--green:#3b7458;--shadow:0 10px 28px #18362e1c}
+*{box-sizing:border-box}
+body{margin:0;background:#edf0e7;color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #244d9c;outline-offset:4px}
+.top{background:var(--night);color:#fff;min-height:62px;padding:12px max(20px,calc((100vw - 1280px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:-.02em;font-size:19px;white-space:nowrap}.brand span{font-size:12px;font-weight:600;letter-spacing:.04em;color:#aac4b8;margin-left:8px}
+.top a{color:#e1eae1;text-decoration:none;font-size:13px;font-weight:700}
+main{max-width:1320px;padding:25px 20px 12px;margin:auto}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#4f715e;font-weight:850}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.03;letter-spacing:-.05em;margin:5px 0 8px;font-weight:850}
+.intro p{margin:0;color:#596e62;font-size:14px}
+.available{background:#fff9e8;border:1px solid #e4cd9b;color:#755626;border-radius:10px;padding:9px 13px;font-size:13px;font-weight:750;white-space:nowrap}
+.available::before{content:"";display:inline-block;background:#3d865c;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.map-panel{position:relative;overflow:hidden;background:#a1c38e;border:2px solid #769a73;border-radius:20px;box-shadow:var(--shadow);isolation:isolate}
+.terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.map-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 0;gap:8px;color:#244d3c;font-size:12px;font-weight:800}
+.map-head .legend{display:flex;gap:12px;align-items:center;font-size:11px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;border:1px solid #5e6d5c}.legend .open{background:#f7c35f}.legend .locked{background:#d4dbce}
+.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3, minmax(0,1fr));gap:10px 14px;padding:8px 14px 18px;position:relative}
+.node{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px 4px 8px;background:transparent;border:2px solid transparent;border-radius:14px;color:#244336;isolation:isolate;transition:background .15s,border .15s,transform .15s}
+.node:hover{background:#f6f5dc3d;transform:translateY(-2px)}.node.selected{background:#fff2cc66;border:2px solid #fff6d6;box-shadow:0 0 0 2px #b88939,inset 0 0 30px #fffadde0}
+.node .mini{width:100%;max-width:196px;height:auto;aspect-ratio:200/118;display:block;filter:saturate(.74)}.node.playable .mini{filter:none}.node[aria-pressed=true] .mini{filter:none}
+.node .unit-chip{position:absolute;left:6px;top:7px;min-width:25px;padding:2px 5px;font-weight:900;line-height:20px;font-size:12px;color:#f9f4df;background:#345c48;border:1px solid #53735b;border-radius:7px;box-shadow:0 2px 4px #143b2840}
+.node .state-chip{position:absolute;right:6px;top:7px;background:#edf1e7;color:#4c5b4c;border:1px solid #899a82;box-shadow:0 2px 3px #24473221;display:grid;place-items:center;border-radius:7px;min-width:25px;height:24px;padding:2px 5px;font-size:13px;font-weight:850}
+.node.playable .state-chip{background:#f8c366;border-color:#b38942;color:#493310;font-size:10px;text-transform:uppercase;letter-spacing:.02em}
+.node .location{font-weight:850;font-size:clamp(12px,1.3vw,16px);line-height:1.1;text-align:center;text-wrap:balance;padding:2px 4px}
+.node .topic{font-size:clamp(10px,1vw,12px);line-height:1.2;text-align:center;color:#385445;margin-top:3px;min-height:2.4em;font-weight:600;text-wrap:balance}
+.node .unit-chip,.node .state-chip,.node .mini,.node .location,.node .topic{pointer-events:none}
+.detail{border-radius:17px;background:var(--cream);border:1px solid #d1d6c3;box-shadow:var(--shadow);overflow:hidden}
+.detail-art{display:flex;align-items:center;justify-content:center;position:relative;background:#e0e8ce;min-height:126px;padding:10px 24px 0;border-bottom:1px solid #ccd6b7}.detail-art canvas{display:block;width:100%;max-width:250px;height:auto;aspect-ratio:200/118}.detail-art .pill{position:absolute;top:12px;left:12px;background:#273f37;color:#fffbe8;font-size:11px;font-weight:850;padding:4px 9px;border-radius:6px}
+.detail-body{padding:17px 19px 20px}.detail h2{margin:2px 0 3px;font-size:27px;line-height:1.05;letter-spacing:-.04em}.detail h3{font-size:14px;line-height:1.25;margin:0 0 10px;color:#52695a}.detail p{font-size:13px;margin:0 0 13px}
+#status{display:inline-flex;align-items:center;gap:5px;background:#e7ede1;color:#526449;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:800;margin:0 0 11px}#status.live{background:#e0efcf;color:#2e623c}
+.stations{padding:0;list-style:none;margin:10px 0 15px}.stations li{display:flex;align-items:center;gap:10px;border-top:1px solid #e0e2d3;padding:9px 0;font-size:13px;font-weight:650}.stations li span{min-width:24px;height:24px;display:grid;place-items:center;background:#e6ebd7;border-radius:6px;color:#526852;font-size:11px;font-weight:850}
+.play{display:flex;align-items:center;justify-content:center;text-decoration:none;gap:8px;background:var(--gold);color:#382d16;border:1px solid #c88d35;border-radius:10px;font-weight:850;font-size:16px;box-shadow:0 3px 0 #c28d3b;padding:12px;text-align:center}.play:hover{background:#ffd88a}.play:active{transform:translateY(2px);box-shadow:0 1px 0 #c28d3b}.play[hidden],#stationsWrap[hidden],#playNote[hidden]{display:none}
+.note{color:#6a7061;font-size:11px!important;margin:12px 0 0!important}
+.locked-note{border:1px solid #d8dfcc;background:#eff1e6;border-radius:10px;padding:11px 13px;color:#576b57;font-size:13px;font-weight:650}
+footer{max-width:1320px;color:#657664;font-size:11px;margin:0 auto;padding:12px 20px 24px}footer a{color:#456846}
+@media(min-width:1000px){.map-grid{min-height:550px}}
+@media(max-width:999px){.layout{grid-template-columns:minmax(0,1fr) 280px;gap:12px}.detail-body{padding:14px}.node .mini{max-width:170px}.node .topic{font-size:11px}.map-grid{gap:8px;padding:8px 8px 12px}}
+@media(max-width:740px){main{padding:16px 10px 8px}.layout{grid-template-columns:minmax(0,1fr);gap:13px}.intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:12px}.available{font-size:11px;padding:5px 10px}.intro p{font-size:13px}.top{padding:10px 13px;min-height:52px}.brand span{margin-left:4px;font-size:10px}.top a{font-size:11px}.map-panel{border-radius:15px}.map-head{padding:10px 11px 0}.map-head .legend{gap:8px;font-size:10px}.map-grid{gap:8px 5px;padding:9px 5px 12px}.node{padding:9px 1px 5px}.node .unit-chip{font-size:10px;min-width:20px;line-height:16px;padding:1px 4px;left:3px;top:3px}.node .state-chip{height:18px;min-width:18px;top:3px;right:3px;font-size:10px;padding:1px 3px}.node.playable .state-chip{font-size:8px}.node .location{font-size:12px}.node .topic{font-size:10px;min-height:3.3em}.node .mini{max-width:150px}.detail-art{min-height:105px}.detail-art canvas{max-width:190px}.detail-body{padding:15px 18px}.detail h2{font-size:25px}.detail{scroll-margin-top:8px}footer{padding:10px 12px 20px}}
+@media(max-width:365px){.brand span{display:none}.node .location{font-size:11px}.node .topic{font-size:9px}.map-head{font-size:11px}.map-head .legend{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">CodeBronx <span>GAME LAB</span></div><a href="/" aria-label="CodeBronx home">CodeBronx.org ↗</a></header>
+<main>
+<div class="intro"><div><div class="kicker">Grade 4 · Mathematics</div><h1>Learning City</h1><p>Choose a destination on the curriculum map.</p></div><div class="available">1 of 9 units playable</div></div>
+<div class="layout">
+<section class="map-panel" aria-label="Grade 4 curriculum map">
+<canvas class="terrain" id="terrain" aria-hidden="true"></canvas>
+<div class="map-head"><span>NEIGHBORHOOD MAP</span><span class="legend"><span><i class="open"></i>Playable</span><span><i class="locked"></i>Locked</span></span></div>
+<div class="map-grid" id="map"></div>
+</section>
+<aside class="detail" id="unitDetail" aria-label="Selected curriculum unit">
+<div class="detail-art"><span class="pill" id="unitNumber">Unit 3</span><canvas width="400" height="236" id="detailCanvas" aria-hidden="true"></canvas></div>
+<div class="detail-body"><h2 id="unitName">Pizza Shop</h2><h3 id="unitTitle">Extending Operations to Fractions</h3><div id="status" class="live" aria-live="polite">● Playable prototype</div><p id="summary">Practice fraction operations while running a neighborhood pizza shop.</p>
+<div id="stationsWrap"><p style="font-weight:800;margin-bottom:0">Current practice stations</p><ul class="stations" id="stations"><li><span>1</span>Equal groups of fractions</li><li><span>2</span>Adding fractions</li><li><span>3</span>Subtracting fractions</li></ul></div>
+<a id="play" class="play" href="../3d/">Enter Pizza Shop <span aria-hidden="true">▶</span></a>
+<p class="note" id="playNote">This is a playable portion of Unit 3, not the complete unit. Game progress is kept during each visit only; leaving resets it.</p>
+<div class="locked-note" id="lockedNote" hidden>Not available yet. You can preview the unit, but cannot enter its game.</div>
+</div></aside>
+</div>
+</main>
+<footer>Curriculum sequence based on <a href="https://im.kendallhunt.com/k5/teachers/grade-4/course-guide/scope-and-sequence.html" target="_blank" rel="noopener noreferrer">Illustrative Mathematics® K–5 Math, Grade 4, first edition</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Locations and gameplay are original CodeBronx concepts. NYS alignment and full lesson sequences are planned. No accounts or student data collection in this demo; hosting access logs may exist.</footer>
+<script>
+'use strict';
+// This is the current curriculum manifest. Only a published route permits entry.
+const units=[
+ {id:1,name:'Community Garden',short:'Factors & multiples',title:'Factors and Multiples',kind:'garden',summary:'Design planting beds, find factor pairs, and explore multiples and prime and composite numbers.'},
+ {id:2,name:'Bakery',short:'Fraction comparison',title:'Fraction Equivalence and Comparison',kind:'bakery',summary:'Compare and represent equivalent fractions by preparing and sharing baked goods.'},
+ {id:3,name:'Pizza Shop',short:'Fraction operations',title:'Extending Operations to Fractions',kind:'pizza',summary:'Practice fraction operations while running a neighborhood pizza shop.',route:'../3d/'},
+ {id:4,name:'Bodega',short:'Place value & decimals',title:'From Hundredths to Hundred-thousands',kind:'market',summary:'Represent tenths and hundredths, compare decimals, and explore whole-number place value.'},
+ {id:5,name:'Delivery Center',short:'Comparison & measurement',title:'Multiplicative Comparison and Measurement',kind:'delivery',summary:'Compare quantities, convert measurements, and solve delivery challenges.'},
+ {id:6,name:'Warehouse',short:'Multiply & divide',title:'Multiplying and Dividing Multi-digit Numbers',kind:'warehouse',summary:'Organize shipments using multi-digit multiplication and division.'},
+ {id:7,name:'Robotics Workshop',short:'Angles & measurement',title:'Angles and Angle Measurement',kind:'robotics',summary:'Build and direct robots using angle measurements.'},
+ {id:8,name:'Architecture Studio',short:'Shape properties',title:'Properties of Two-dimensional Shapes',kind:'architecture',summary:'Design structures using the properties of two-dimensional shapes, including symmetry.'},
+ {id:9,name:'Block Party',short:'Cumulative review',title:'Putting it All Together',kind:'party',summary:'Use skills from across Grade 4 to plan a neighborhood celebration.'}
+];
+// Original miniature, isometric storefront illustrations. Pure canvas, no outside assets.
+function drawMini(canvas,kind){
+ const r=canvas.getContext('2d');if(!r)return;
+ canvas.width=400;canvas.height=236;r.scale(2,2);
+ const P=(x,y,z=0)=>[100+(x-y)*12.5,78+(x+y)*5.4-z*10.4];
+ const poly=(p,c)=>{r.beginPath();p.forEach(([x,y],i)=>i?r.lineTo(x,y):r.moveTo(x,y));r.closePath();r.fillStyle=c;r.fill()};
+ const face=(pts,c)=>poly(pts.map(a=>P(...a)),c);
+ const cub=(x,y,z,w,d,h,a)=>{face([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],a[1]);face([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],a[2]);face([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],a[0])};
+ const plane=(x,y,z,w,d,c)=>face([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],c);
+ const front=(x,y,z,w,h,c)=>face([[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]],c);
+ const side=(x,y,z,d,h,c)=>face([[x,y,z],[x,y+d,z],[x,y+d,z+h],[x,y,z+h]],c);
+ // Isometric lot and sidewalk.
+ cub(-3.1,-2.9,-.32,6.2,5.9,.32,['#b6c998','#91ad7b','#85a173']);
+ plane(-2.85,1.75,.03,5.7,1.02,'#e2dbba');
+ const brick=['#c68664','#9b573d','#b46b4d'],wood=['#c99564','#91603f','#ac754e'],green=['#94be61','#59964e','#72a858'],grey=['#b8bec0','#778d91','#94a1a6'];
+ const tree=(x,y)=>{cub(x,y,0,.24,.24,.8,['#9c714a','#715033','#885c3b']);cub(x-.38,y-.38,.65,1,1,.95,green);cub(x-.23,y-.23,1.55,.7,.7,.44,['#b8d27d','#73a050','#95bd65'])};
+ const crates=(x,y,z=0,c=wood)=>{cub(x,y,z,.66,.63,.46,c);plane(x+.08,y+.08,z+.47,.5,.46,'#8c633e')};
+ const roofPal={bakery:['#ffc57e','#b97841','#dd9759'],pizza:['#cf6657','#943e36','#b5493d'],market:['#6ea091','#3d6862','#527f74'],delivery:['#e2ae63','#b07b39','#c88f49'],warehouse:['#91b6c6','#638997','#729fae'],robotics:['#a1bbc1','#637e8c','#7e9ea8'],architecture:['#cda16c','#90663d','#ad8050']};
+ if(kind==='garden'){
+  for(let row=0;row<2;row++)for(let col=0;col<2;col++){let x=-2.45+col*2.2,y=-2+row*1.7;cub(x,y,.03,1.8,1.35,.24,wood);plane(x+.12,y+.13,.28,1.56,1.08,'#75563c');for(let i=0;i<3;i++)for(let j=0;j<2;j++){let dx=x+.24+i*.47,dy=y+.23+j*.48;cub(dx,dy,.28,.29,.28,.35,green);if((i+j+row)%3===0)cub(dx+.04,dy+.03,.62,.22,.22,.18,['#e5b054','#bf7335','#d68d43'])}}
+  tree(2,-1.8);cub(1.9,1.1,0,.64,.64,.8,['#bfcbd1','#768e97','#96afb6']);
+ }else if(kind==='party'){
+  cub(-2.4,-2,0,4.7,1.4,.45,wood);cub(-2.2,-1.85,.45,4.3,.18,1.5,['#6b9d9a','#315e64','#518080']);cub(-2.1,-1.8,1.95,4.15,.65,.17,['#e5aa69','#b57842','#c6884c']);
+  for(let i=0;i<3;i++){cub(-2+i*1.55,.17,0,.9,.8,.39,wood);plane(-1.98+i*1.55,.19,.4,.86,.76,['#f8d286','#e58f73','#8fb5ac'][i]);}
+  tree(2.2,-1.7);tree(-2.65,-2.5);
+  const a=P(-2,1.4,2.2),b=P(2.2,1.4,2.2);r.strokeStyle='#647c65';r.lineWidth=1.5;r.beginPath();r.moveTo(...a);r.lineTo(...b);r.stroke();for(let i=0;i<7;i++){const u=i/7,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;poly([[x,y],[x+8,y+4],[x+4,y+12]],['#df745b','#e7bd52','#538e9e'][i%3])}
+ }else{
+  const wall=kind==='warehouse'||kind==='robotics'?grey:kind==='pizza'?['#f3d9ae','#cfb28a','#e3c39a']:kind==='market'?['#e8d7b2','#b7a184','#d6bd94']:brick;
+  const w=kind==='warehouse'?4.8:4.1,d=2.7,h=kind==='architecture'?3.4:2.85,x=-2.45,y=-2.15,fy=y+d;
+  cub(x,y,0,w,d,h,wall);cub(x-.13,y-.13,h,w+.26,d+.26,.27,roofPal[kind]);cub(x+.22,y+.22,h+.27,w-.44,d-.44,.09,roofPal[kind]);
+  // Storefront glass and door.
+  front(x+.28,fy+.008,.13,1.1,h*.56,'#446b73');front(x+.36,fy+.014,.24,.95,h*.41,'#a0cbd1');
+  front(x+1.54,fy+.008,.08,.84,h*.65,'#435b5d');front(x+1.64,fy+.015,.26,.64,h*.43,'#91b8bc');
+  front(x+2.59,fy+.008,.13,w-2.84,h*.56,'#41666d');front(x+2.67,fy+.014,.24,w-3,h*.41,'#a0cbd1');
+  if(kind==='warehouse'||kind==='delivery'){
+   front(x+.22,fy+.025,.07,w-1.3,h*.75,'#738e93');for(let i=1;i<6;i++)front(x+.25,fy+.029,i*.31,w-1.36,.045,'#b8c9c8');
+   crates(x+2.8,1.35);crates(x+1.96,1.75,0,['#d4bb88','#a48757','#b39a6b']);
+  }else if(kind==='bakery'||kind==='pizza'||kind==='market'){
+   let stripe=kind==='pizza'?'#bd4d43':kind==='market'?'#45816b':'#cf9852';for(let i=0;i<8;i++){let ax=x+i*w/8;face([[ax,fy,h*.72],[ax+w/8,fy,h*.72],[ax+w/8,fy+.65,h*.53],[ax,fy+.65,h*.53]],i%2?'#fff1d4':stripe)}
+   const [sx,sy]=P(x+w*.5,fy+.02,h*.87);r.fillStyle='#253c35';r.font='bold 9px system-ui';r.textAlign='center';r.save();r.translate(sx,sy);r.transform(1,.49,0,1,0,0);r.fillText(kind==='pizza'?'PIZZA':kind==='bakery'?'BAKERY':'BODEGA',0,1);r.restore();
+   if(kind==='pizza'){let [cx,cy]=P(x+w*.75,y+.62,h+.35);r.fillStyle='#ca8d48';r.beginPath();r.ellipse(cx,cy,14,8,.16,0,Math.PI*2);r.fill();r.fillStyle='#f3c765';r.beginPath();r.ellipse(cx,cy-1,11.5,6,.16,0,Math.PI*2);r.fill();for(let i=0;i<5;i++){r.fillStyle='#bd5141';r.beginPath();r.arc(cx+Math.cos(i*1.26)*6,cy-1+Math.sin(i*1.26)*3,1.7,0,Math.PI*2);r.fill()}}
+   if(kind==='market'){crates(-2.35,1.38,0,green);crates(-1.5,1.38,0,['#edba76','#b98245','#d2a25c'])}
+  }else if(kind==='robotics'){
+   cub(-1.8,-1.7,h+.36,1.05,.9,.65,['#d9e6e8','#849ba4','#b5ced1']);cub(-1.38,-1.38,h+1.01,.12,.12,.5,['#e4ab66','#b6773c','#c5975d']);cub(-1.47,-1.47,h+1.5,.3,.3,.25,['#e9c35b','#ab8b2b','#cfab43']);
+  }else if(kind==='architecture'){
+   for(let i=0;i<3;i++)front(x+.35+i*1.2,fy+.019,h*.55,.82,.6,'#658e95');
+   cub(x+w-.2,y+.3,h+.35,.18,.18,1.4,['#e7c360','#b58a37','#cbaa47']);cub(x+w-1.6,y+.3,h+1.75,2.1,.18,.18,['#e7c360','#b58a37','#cbaa47']);
+  }
+  tree(2.5,-1.65);
+ }
+}
+const map=document.getElementById('map'),detail=document.getElementById('unitDetail');
+const buttons=[];
+for(const u of units){
+ const b=document.createElement('button');b.className='node'+(u.route?' playable':'');b.type='button';b.dataset.unit=String(u.id);b.style.gridRow=String(Math.floor((u.id-1)/3)+1);b.style.gridColumn=String(Math.floor((u.id-1)/3)%2===0?(u.id-1)%3+1:3-(u.id-1)%3);
+ b.setAttribute('aria-label','Unit '+u.id+': '+u.name+', '+u.title+', '+(u.route?'playable':'locked — preview only'));b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls','unitDetail');
+ const mini=document.createElement('canvas');mini.className='mini';mini.setAttribute('aria-hidden','true');drawMini(mini,u.kind);
+ const num=document.createElement('span');num.className='unit-chip';num.textContent=u.id;
+ const state=document.createElement('span');state.className='state-chip';state.textContent=u.route?'PLAY':'🔒';state.setAttribute('aria-hidden','true');
+ const label=document.createElement('span');label.className='location';label.textContent=u.name;
+ const topic=document.createElement('span');topic.className='topic';topic.textContent=u.short;
+ b.append(mini,num,state,label,topic);b.addEventListener('click',()=>selectUnit(u.id,true));map.appendChild(b);buttons.push(b);
+}
+function selectUnit(id,scroll=false){
+ const u=units.find(v=>v.id===id);if(!u)return;
+ for(const b of buttons){const current=Number(b.dataset.unit)===id;b.classList.toggle('selected',current);b.setAttribute('aria-pressed',String(current))}
+ document.getElementById('unitNumber').textContent='Unit '+u.id;document.getElementById('unitName').textContent=u.name;document.getElementById('unitTitle').textContent=u.title;document.getElementById('summary').textContent=u.summary;drawMini(document.getElementById('detailCanvas'),u.kind);
+ const status=document.getElementById('status');status.textContent=u.route?'● Playable prototype':'🔒 Locked · planned';status.classList.toggle('live',Boolean(u.route));
+ const play=document.getElementById('play');play.hidden=!u.route;if(u.route)play.setAttribute('href',u.route);else play.removeAttribute('href');
+ document.getElementById('stationsWrap').hidden=!u.route;document.getElementById('playNote').hidden=!u.route;document.getElementById('lockedNote').hidden=Boolean(u.route);
+ if(scroll&&matchMedia('(max-width:740px)').matches)detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+selectUnit(3);
+function drawTerrain(){
+ const c=document.getElementById('terrain'),r=c.getContext('2d'),rect=c.getBoundingClientRect();if(!r||!rect.width||!rect.height)return;
+ const w=rect.width,h=rect.height,d=Math.min(devicePixelRatio||1,2);c.width=Math.round(w*d);c.height=Math.round(h*d);r.scale(d,d);
+ r.fillStyle='#a6c995';r.fillRect(0,0,w,h);
+ // Low-contrast grass parcels, planted street trees and a winding walkable route.
+ for(let y=0;y<h;y+=38)for(let x=0;x<w;x+=38){let n=((x*13+y*17)%127)/127;r.fillStyle=n>.5?'#aecf9d':'#a0c38e';r.fillRect(x,y,37,37)}
+ const pts=buttons.map(b=>{const q=b.getBoundingClientRect();return [q.left-rect.left+q.width/2,q.top-rect.top+q.height*.63]});
+ r.beginPath();pts.forEach(([x,y],i)=>i?r.lineTo(x,y):r.moveTo(x,y));r.lineCap='round';r.lineJoin='round';r.strokeStyle='#8ca187';r.lineWidth=30;r.stroke();r.strokeStyle='#e4d7b2';r.lineWidth=23;r.stroke();r.setLineDash([3,9]);r.strokeStyle='#c5b894';r.lineWidth=2;r.stroke();r.setLineDash([]);
+ // Trees situated in the roadside gaps, not over interactive destinations.
+ const tree=(x,y,s)=>{r.fillStyle='#5d805486';r.beginPath();r.ellipse(x+2,y+6,s*.65,s*.25,0,0,6.28);r.fill();r.fillStyle='#866448';r.fillRect(x-1.4,y-2,3,8);r.fillStyle='#557e50';r.beginPath();r.arc(x,y-4,s*.49,0,6.28);r.fill();r.fillStyle='#6f9c5e';r.beginPath();r.arc(x-2,y-7,s*.37,0,6.28);r.fill()};
+ for(const f of [.035,.965])for(const g of [.09,.34,.60,.90])tree(w*f,h*g,Math.max(9,Math.min(18,w/45)));
+}
+new ResizeObserver(drawTerrain).observe(map);window.addEventListener('resize',drawTerrain);
+</script>
+</body>
+</html>
