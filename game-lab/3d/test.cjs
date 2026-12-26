@@ -61,4 +61,17 @@ assert.equal(run('challengeHistory.every(r=>LEVELS.includes(r.difficulty))'),tru
 assert.equal(run('events.filter(e=>e.phase==="You Do").every(e=>e.difficulty&&Number.isInteger(e.streakAfter))'),true);
 const served=run('shop.customers');run('shop.coins=20;buyUpgrade("rack");buyUpgrade("oven")');assert.equal(run('shop.coins'),6);const dough=run('shop.dough');run('newShift()');assert.equal(run('shop.dough'),dough+3);assert.equal(run('shop.coins'),6);assert.equal(run('shop.customers'),served);assert.equal(run('shiftStats.served'),0);assert.equal(run('tierIndex'),0);assert.equal(run('shop.upgrades.oven'),true);assert.equal(run('shift'),2);
 assert.equal(run('cubeGeom().length'),216);let p=run('point(mul(perspective(.73,1.4,.1,160),look([6,14,18],[0,0,0])),[0,0,0])');assert.ok(Math.abs(p[0]/p[3])<.001&&Math.abs(p[1]/p[3])<.001);
-console.log('PASS: adaptive difficulty; 2 consecutive first-try successes; same-tier corrections; capped rewards; targeted review after misses, depleted coins, or insufficient balance; checkpoint preservation; tiered demos; fresh question bags; stock recovery; three station clears and upgrades.');
+// The same physical counter is used across all phases. Project and raycast its trays
+// at desktop and mobile aspect ratios, and verify that clicks target the intended tray.
+for(const [w,h] of [[1366,740],[390,760],[768,650],[1024,650]]){
+ for(let i=0;i<3;i++)for(let n=2;n<=3;n++){
+  const result=read(`(()=>{const cam=cameraTarget(${w}/${h},true,false,player,stations[${i}],heading),vp=mul(perspective(cam.fov,${w}/${h},.1,160),look(cam.eye,cam.at));return trayPositions(stations[${i}],${n}).map((p,j)=>{const clip=point(vp,[p.x,p.y,p.z]),x=(clip[0]/clip[3]+1)*${w}/2,y=(1-clip[1]/clip[3])*${h}/2,hit=rayPlane(cam.eye,cam.at,cam.fov,${w},${h},x,y,p.y);return {x,y,hit:hit?trayHit(stations[${i}],${n},...hit):-1,j}})})()`);
+  for(const q of result){assert.equal(q.hit,q.j);assert.ok(q.x>0&&q.x<w&&q.y>0&&q.y<h);}
+ }
+}
+assert.equal(run('trayHit(stations[0],3,99,99)'),-1);
+// Exercise scene() with a renderer stub to detect bad mesh names, colors, or missing HUD IDs.
+run(`$('worldCanvas').clientWidth=1366;$('worldCanvas').clientHeight=740;world={begin(eye,at,bg,fov){this.vp=mul(perspective(fov,1366/740,.1,160),look(eye,at));return true},project(x,y,z){const p=point(this.vp,[x,y,z]);return[(p[0]/p[3]+1)*683,(1-p[1]/p[3])*370,p[3]]},draw(mesh,x,y,z,sx,sy,sz,c){if(!['cube','cyl','slice3','slice4','slice6','slice8'].includes(mesh)||!/^[0-9a-f]{6}$/.test(c)||![x,y,z,sx,sy,sz].every(Number.isFinite))throw Error('Invalid geometry')}};scene();player.x=stations[0].x;player.z=-1.56;interact();scene();for(let j=0;j<300;j++)tickDemo(.5);scene();startPhase('we');scene();`);
+assert.equal(els.trayLabels.children.length,run('counts.length'));
+assert.equal(run('phase'),'we');
+console.log('PASS: adaptive difficulty; 2 consecutive first-try successes; same-tier corrections; capped rewards; targeted review after misses, depleted coins, or insufficient balance; checkpoint preservation; tiered demos; fresh question bags; stock recovery; three station clears and upgrades; one-scene world rendering and projected physical tray picking.');
