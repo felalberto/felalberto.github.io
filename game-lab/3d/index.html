@@ -39,7 +39,7 @@ main{max-width:1600px;padding:12px 16px}.titleline{color:#f7f0dc;margin:0 0 10px
 .physical-sign{position:absolute;transform:translate(-50%,-50%);color:#ffe6b1;font-size:clamp(11px,1.35vw,22px);font-weight:950;letter-spacing:.1em;text-shadow:1px 2px #5d3123,0 2px 3px #132a2e;white-space:nowrap;pointer-events:none}
 .speaker-label{position:absolute;transform:translate(-50%,-100%);background:#233d45e8;color:#fff3d7;padding:4px 8px;font-size:11px;font-weight:800;border-radius:6px;white-space:nowrap}
 .tray-world-label{position:absolute;transform:translate(-50%,-50%);background:#172f3be8;color:#fff5db;padding:3px 6px;font-size:11px;font-weight:850;border-radius:5px;border:1px solid #6e8285;white-space:nowrap;pointer-events:none}
-.world .toast{bottom:46%;font-size:11px;z-index:4;background:#203d36ee}
+.world .toast{bottom:38%;font-size:11px;z-index:4;background:#203d36ee}
 .game-footnote,footer{color:#b3c8c5;font-size:11px}.game-footnote{margin:9px 0}footer{background:#1e2c36}footer a{color:#f8d689}
 .dash{color:#25323c}.dash .titleline h1{color:#f7f0dc}.dash .panel{background:#fff9eb}
 @media(max-width:750px){
@@ -49,7 +49,7 @@ main{max-width:1600px;padding:12px 16px}.titleline{color:#f7f0dc;margin:0 0 10px
  .world-caption{top:61px;right:7px;font-size:10px;padding:4px 7px}.explore-hud{top:61px;left:7px;width:178px;padding:8px}.explore-hud h2{font-size:15px}.explore-hud p{font-size:11px}.explore-hud .walk-tip{font-size:10px!important}
  .checkpoint-overlay{top:56px;right:7px;width:min(280px,calc(100% - 14px));padding:6px}.checkpoint-overlay .challenge-hud{padding:5px;margin-top:4px}.checkpoint-overlay .difficulty-badge{padding:2px 5px;font-size:10px}.checkpoint-overlay .challenge-rules{font-size:9px}.checkpoint-overlay .challenge-message{font-size:10px}.checkpoint-overlay .tier-step,.checkpoint-overlay .phase-step{padding:4px 2px;font-size:10px}
  .learning-bottom{bottom:7px;left:7px;right:7px;display:grid;grid-template-columns:1fr;gap:5px}.dialogue-overlay{padding:7px 8px;border-left-width:4px}.dialogue-overlay .character .avatar{height:25px;width:25px;font-size:16px}.dialogue-overlay .task-card{padding:2px 0!important;margin:2px 0!important}.dialogue-overlay .task-card p{font-size:13px}.dialogue-overlay .phase-status{font-size:11px;padding:4px 6px;margin:3px 0}.dialogue-overlay .feedback,.dialogue-overlay .hint{font-size:11px;padding:4px 6px;margin:3px 0!important}.action-overlay{padding:7px 8px}.action-overlay .slice-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.action-overlay .slice-row{padding:3px;gap:2px}.action-overlay .slice-row button{min-height:29px}.action-overlay .controlbuttons{margin:4px 0!important}.action-overlay .shop-note{font-size:10px}.action-overlay .model-title{font-size:10px}
- .world-tools{bottom:90px;left:7px}.world-bottom{bottom:8px;left:8px;right:8px}.physical-sign{font-size:12px}.tray-world-label{font-size:10px}.world .toast{bottom:48%}
+ .world-tools{bottom:90px;left:7px}.world-bottom{bottom:8px;left:8px;right:8px}.physical-sign{font-size:12px}.tray-world-label{font-size:10px}.world .toast{bottom:47%}
 }
 @media(min-width:751px) and (max-height:720px){.world{height:650px}.checkpoint-overlay{width:270px}.learning-bottom{grid-template-columns:minmax(0,350px) minmax(0,360px)}}
 
@@ -207,10 +207,10 @@ function cameraFrame(aspect){
  else{camState={at:camState.at.map((v,i)=>v+(aim.at[i]-v)*.16),eye:camState.eye.map((v,i)=>v+(aim.eye[i]-v)*.16),fov:camState.fov+(aim.fov-camState.fov)*.16}}
  return camState;
 }
-function human(r,x,z,angle,skin,shirt,cap,walk=0,gesture=0,apron=true){
+function human(r,x,z,angle,skin,shirt,cap,walk=0,gesture=0,apron=true,lift=0){
  const rotate=(dx,dz)=>[x+Math.cos(angle)*dx+Math.sin(angle)*dz,z-Math.sin(angle)*dx+Math.cos(angle)*dz];
- const part=(dx,y,dz,sx,sy,sz,c)=>{let[xx,zz]=rotate(dx,dz);box(r,xx,y,zz,sx,sy,sz,c,angle)};
- cyl(r,x,.024,z,.36,.025,.28,'71847d');
+ const part=(dx,y,dz,sx,sy,sz,c)=>{let[xx,zz]=rotate(dx,dz);box(r,xx,y+lift,zz,sx,sy,sz,c,angle)};
+ cyl(r,x,.024+lift,z,.36,.025,.28,'71847d');
  for(const side of [-1,1]){const step=side*walk*.11;part(side*.14,.25,step,.24,.5,.24,'34495a');part(side*.14,.075,.055+step,.28,.15,.35,'29363d')}
  part(0,.80,0,.67,.60,.41,shirt);
  if(apron){part(0,.76,.22,.43,.46,.035,'fff0c9');part(0,.53,.235,.43,.055,.045,'c59c63')}
@@ -271,7 +271,8 @@ function scene(){
   // Order ticket and counter hardware do not block the trays.
   box(w,x+1.26,1.44,z-.40,.33,.32,.26,'2d434b');box(w,x+1.26,1.63,z-.40,.38,.08,.28,'7fb2a3');
   box(w,x-1.24,1.34,z-.42,.40,.13,.28,'ded8bc');
-  human(w,x,z-1.18,0,st.skin,st.shirt,'f8e9ca',0,focused&&phase==='do'&&!demoDone?(1+Math.sin(time*8))*.55:0,true);
+  box(w,x,.28,z-1.20,1.27,.56,.65,'cca87c');
+  human(w,x,z-1.05,0,st.skin,st.shirt,'f8e9ca',0,focused&&phase==='do'&&!demoDone?(1+Math.sin(time*8))*.70:0,true,.56);
   const mark=i===index&&!finished?'ffce5d':i<index||finished?'549a73':'a5b7a5';
   box(w,x,.048,-1.56,.94,.035,.94,mark);box(w,x,.071,-1.56,.67,.025,.67,'f2e6c5');box(w,x,.087,-1.56,.44,.025,.44,mark);
   if(i===index&&!finished&&!active){box(w,x,.13,-1.56,.16,.05,.16,'fff2c7',Math.PI/4)}
@@ -300,7 +301,7 @@ function scene(){
  let cl=$('customerLabel');if(customer&&customer.state!=='gone'){
   visibleLabel(cl,w.project(customer.x,1.96,customer.z),width,height);cl.textContent=customer.state==='leaving'?'✓ '+customer.name+' · Thanks!':customer.name+' · '+(customer.state==='arriving'?'Arriving':customer.state==='departing'?'Returning later':'Waiting');cl.className='customer-label'+(customer.state==='leaving'?' happy':'');
  }else cl.hidden=true;
- let speaker=$('speakerLabel');if(active&&phase!=='you'){const st=stations[index];speaker.textContent=st.npc;visibleLabel(speaker,w.project(st.x,1.96,st.z-1.18),width,height)}else speaker.hidden=true;
+ let speaker=$('speakerLabel');if(active&&phase!=='you'){const st=stations[index];speaker.textContent=st.npc;visibleLabel(speaker,w.project(st.x,2.49,st.z-1.05),width,height)}else speaker.hidden=true;
  const trays=$('trayLabels');
  if(active&&scenario){
   const positions=trayPositions(stations[index],counts.length);
@@ -395,8 +396,8 @@ function stockDistance(){return Math.hypot(player.x-pantry.x,player.z-pantry.z)}
 function shopUI(){ $('doughCount').textContent=shop.dough;$('doughStat').className='shop-stat'+(shop.dough<2?' low':'');$('coinCount').textContent=shop.coins;$('customerCount').textContent=shop.customers;$('reputationCount').textContent=shop.reputation;$('pantryDough').textContent=shop.dough;$('pantryCoins').textContent=shop.coins;$('restockBtn').textContent=shop.coins>=3?'Buy 2 dough · 3 coins':'Request emergency dough (+1)';$('restockBtn').disabled=shop.coins<3&&shop.dough>=3;$('pantryMsg').textContent=shop.coins>=3?'Use your coins to restock before serving.':'Emergency supply is available, so you can always finish learning.';$('shiftEarned').textContent=shiftStats.earned;$('shiftUsed').textContent=shiftStats.used;$('shiftEfficient').textContent=shiftStats.efficient;$('shiftServed').textContent=shiftStats.served;$('rackBtn').disabled=shop.upgrades.rack||shop.coins<6;$('ovenBtn').disabled=shop.upgrades.oven||shop.coins<8;$('rackCost').textContent=shop.upgrades.rack?'Owned':'6 🪙';$('ovenCost').textContent=shop.upgrades.oven?'Owned':'8 🪙';if(active&&phase==='you')updateOrderResource()}
 function updateOrderResource(){const used=requiredDough();$('orderResource').hidden=false;$('orderResource').className='shop-note'+(used>shop.dough?' shop-warning':'');$('orderResource').textContent='Dough in stock: '+shop.dough+' · Trays used: '+used+'. One dough ball per used tray.';}
 function notifyShop(m){$('shopToast').textContent=m;$('shopToast').hidden=false;toastUntil=time+3}
-function spawnCustomer(){let j=((shift-1)*18+index*6+tierIndex*2+youOrder-1+challengeRound-1)%customerNames.length;customer={name:customerNames[j],x:0,z:4.25,tx:stations[index].x+(index===2?-.95:.95),tz:-.65,state:'arriving',angle:Math.PI,skin:['a56d45','75462e','cb966b','9b6445'][j%4],shirt:['b97b64','738da6','9a8a47','658e75'][j%4]};}
-function moveCustomer(dt){if(!customer||customer.state==='waiting'||customer.state==='gone')return;let dx=customer.tx-customer.x,dz=customer.tz-customer.z,d=Math.hypot(dx,dz);if(d<.08){customer.state=customer.state==='leaving'||customer.state==='departing'?'gone':'waiting';return}let step=Math.min(2.8*dt,d);customer.x+=dx/d*step;customer.z+=dz/d*step;customer.angle=Math.atan2(dx,dz)}
+function spawnCustomer(){let j=((shift-1)*18+index*6+tierIndex*2+youOrder-1+challengeRound-1)%customerNames.length;customer={name:customerNames[j],x:0,z:4.25,tx:stations[index].x+1.35,tz:-1.26,state:'arriving',angle:Math.PI,skin:['a56d45','75462e','cb966b','9b6445'][j%4],shirt:['b97b64','738da6','9a8a47','658e75'][j%4]};}
+function moveCustomer(dt){if(!customer||customer.state==='waiting'||customer.state==='gone')return;let dx=customer.tx-customer.x,dz=customer.tz-customer.z,d=Math.hypot(dx,dz);if(d<.08){customer.state=customer.state==='leaving'||customer.state==='departing'?'gone':'waiting';if(customer.state==='waiting')customer.angle=Math.PI;return}let step=Math.min(2.8*dt,d);customer.x+=dx/d*step;customer.z+=dz/d*step;customer.angle=Math.atan2(dx,dz)}
 function restock(){if(shop.coins<3&&shop.dough>=3)return;let n=shop.coins>=3?2:1,price=shop.coins>=3?3:0;shop.dough+=n;shop.coins-=price;logShop('restock',{doughAdded:n,coinsSpent:price});shopUI();notifyShop('+'+n+' dough added to stock');}
 function mobileFocus(id){if(typeof window!=='undefined'&&window.matchMedia('(max-width: 750px)').matches)$('worldStage').scrollIntoView({block:'start',behavior:'smooth'})}
 function openPantry(){pantryOpen=true;active=false;goal=null;keys.clear();pressed.clear();shopUI();updateHud();mobileFocus('missionPanel');}
