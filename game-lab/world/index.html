@@ -63,10 +63,10 @@ footer{max-width:1320px;color:#657664;font-size:11px;margin:0 auto;padding:12px 
 </section>
 <aside class="detail" id="unitDetail" aria-label="Selected curriculum unit">
 <div class="detail-art"><span class="pill" id="unitNumber">Unit 3</span><canvas width="400" height="236" id="detailCanvas" aria-hidden="true"></canvas></div>
-<div class="detail-body"><h2 id="unitName">Pizza Shop</h2><h3 id="unitTitle">Extending Operations to Fractions</h3><div id="status" class="live" aria-live="polite">● 18 core lessons + 2 extensions</div><p id="summary">Complete fraction-operation missions while running a neighborhood pizza shop.</p>
+<div class="detail-body"><h2 id="unitName">Pizza &amp; Catering</h2><h3 id="unitTitle">Extending Operations to Fractions</h3><div id="status" class="live" aria-live="polite">● 18 core lessons + 2 extensions + challenge</div><p id="summary">Prepare orders, measure ingredients, build equations and complete the Catering Challenge.</p>
 <div id="stationsWrap"><p style="font-weight:800;margin-bottom:0">Core lesson sections</p><ul class="stations" id="stations"><li><span>A</span>Equal groups of fractions · 6 lessons</li><li><span>B</span>Addition and subtraction · 8 lessons</li><li><span>C</span>Tenths and hundredths · 4 lessons</li></ul></div>
-<a id="play" class="play" href="../pizza-unit/">Enter Pizza Shop <span aria-hidden="true">▶</span></a>
-<p class="note" id="playNote">The lesson sequence is playable; the end-of-unit challenge is planned. Progress is kept during this page visit only.</p>
+<a id="play" class="play" href="../pizza-unit/">Enter Pizza &amp; Catering <span aria-hidden="true">▶</span></a>
+<p class="note" id="playNote">The Catering Challenge unlocks after all 18 core lessons. Progress is kept during this page visit only.</p>
 <div class="locked-note" id="lockedNote" hidden>Not available yet. You can preview the unit, but cannot enter its game.</div>
 </div></aside>
 </div>
@@ -76,15 +76,15 @@ footer{max-width:1320px;color:#657664;font-size:11px;margin:0 auto;padding:12px 
 'use strict';
 // This is the current curriculum manifest. Only a published route permits entry.
 const units=[
- {id:1,name:'Community Garden',short:'Factors & multiples',title:'Factors and Multiples',kind:'garden',summary:'Design planting beds, find factor pairs, and explore multiples and prime and composite numbers.'},
- {id:2,name:'Bakery',short:'Fraction comparison',title:'Fraction Equivalence and Comparison',kind:'bakery',summary:'Compare and represent equivalent fractions by preparing and sharing baked goods.'},
- {id:3,name:'Pizza Shop',short:'Fraction operations',title:'Extending Operations to Fractions',kind:'pizza',summary:'Complete fraction-operation missions while running a neighborhood pizza shop.',route:'../pizza-unit/'},
- {id:4,name:'Bodega',short:'Place value & decimals',title:'From Hundredths to Hundred-thousands',kind:'market',summary:'Represent tenths and hundredths, compare decimals, and explore whole-number place value.'},
- {id:5,name:'Delivery Center',short:'Comparison & measurement',title:'Multiplicative Comparison and Measurement',kind:'delivery',summary:'Compare quantities, convert measurements, and solve delivery challenges.'},
- {id:6,name:'Warehouse',short:'Multiply & divide',title:'Multiplying and Dividing Multi-digit Numbers',kind:'warehouse',summary:'Organize shipments using multi-digit multiplication and division.'},
- {id:7,name:'Robotics Workshop',short:'Angles & measurement',title:'Angles and Angle Measurement',kind:'robotics',summary:'Build and direct robots using angle measurements.'},
- {id:8,name:'Architecture Studio',short:'Shape properties',title:'Properties of Two-dimensional Shapes',kind:'architecture',summary:'Design structures using the properties of two-dimensional shapes, including symmetry.'},
- {id:9,name:'Block Party',short:'Cumulative review',title:'Putting it All Together',kind:'party',summary:'Use skills from across Grade 4 to plan a neighborhood celebration.'}
+ {id:1,name:'Garden & Harvest Co-op',short:'Factors & multiples',title:'Factors and Multiples',kind:'garden',summary:'Design planting beds, find factor pairs, and explore multiples and prime and composite numbers.'},
+ {id:2,name:'Art & Maker Studio',short:'Fraction comparison',title:'Fraction Equivalence and Comparison',kind:'bakery',summary:'Partition identical canvases, compare material strips, and build equivalent fractions on number lines.'},
+ {id:3,name:'Pizza & Catering',short:'Fraction operations',title:'Extending Operations to Fractions',kind:'pizza',summary:'Prepare orders, measure ingredients, build equations and complete the Catering Challenge.',route:'../pizza-unit/'},
+ {id:4,name:'Market Network',short:'Place value & decimals',title:'From Hundredths to Hundred-thousands',kind:'market',summary:'Compare decimal quantities and manage citywide inventory up to one million.'},
+ {id:5,name:'Transportation Hub',short:'Comparison & measurement',title:'Multiplicative Comparison and Measurement',kind:'delivery',summary:'Compare quantities, convert measurements, and solve delivery challenges.'},
+ {id:6,name:'Toy & Robot Factory',short:'Multiply & divide',title:'Multiplying and Dividing Multi-digit Numbers',kind:'warehouse',summary:'Design patterns, assemble kits, and use multi-digit multiplication and division.'},
+ {id:7,name:'Robot Rescue Lab',short:'Angles & measurement',title:'Angles and Angle Measurement',kind:'robotics',summary:'Draw routes, measure and construct angles, and navigate rescue robots.'},
+ {id:8,name:'Playground Design Studio',short:'Shape properties',title:'Properties of Two-dimensional Shapes',kind:'architecture',summary:'Design a playground using accurate 2D blueprints, symmetry, area and perimeter.'},
+ {id:9,name:'Community Block Party',short:'Cumulative review',title:'Putting it All Together',kind:'party',summary:'Use skills from across Grade 4 to plan a neighborhood celebration.'}
 ];
 // Original miniature, isometric storefront illustrations. Pure canvas, no outside assets.
 function drawMini(canvas,kind){
@@ -125,7 +125,7 @@ function drawMini(canvas,kind){
    crates(x+2.8,1.35);crates(x+1.96,1.75,0,['#d4bb88','#a48757','#b39a6b']);
   }else if(kind==='bakery'||kind==='pizza'||kind==='market'){
    let stripe=kind==='pizza'?'#bd4d43':kind==='market'?'#45816b':'#cf9852';for(let i=0;i<8;i++){let ax=x+i*w/8;face([[ax,fy,h*.72],[ax+w/8,fy,h*.72],[ax+w/8,fy+.65,h*.53],[ax,fy+.65,h*.53]],i%2?'#fff1d4':stripe)}
-   const [sx,sy]=P(x+w*.5,fy+.02,h*.87);r.fillStyle='#253c35';r.font='bold 9px system-ui';r.textAlign='center';r.save();r.translate(sx,sy);r.transform(1,.49,0,1,0,0);r.fillText(kind==='pizza'?'PIZZA':kind==='bakery'?'BAKERY':'BODEGA',0,1);r.restore();
+   const [sx,sy]=P(x+w*.5,fy+.02,h*.87);r.fillStyle='#253c35';r.font='bold 9px system-ui';r.textAlign='center';r.save();r.translate(sx,sy);r.transform(1,.49,0,1,0,0);r.fillText(kind==='pizza'?'PIZZA':kind==='bakery'?'ART STUDIO':'MARKET',0,1);r.restore();
    if(kind==='pizza'){let [cx,cy]=P(x+w*.75,y+.62,h+.35);r.fillStyle='#ca8d48';r.beginPath();r.ellipse(cx,cy,14,8,.16,0,Math.PI*2);r.fill();r.fillStyle='#f3c765';r.beginPath();r.ellipse(cx,cy-1,11.5,6,.16,0,Math.PI*2);r.fill();for(let i=0;i<5;i++){r.fillStyle='#bd5141';r.beginPath();r.arc(cx+Math.cos(i*1.26)*6,cy-1+Math.sin(i*1.26)*3,1.7,0,Math.PI*2);r.fill()}}
    if(kind==='market'){crates(-2.35,1.38,0,green);crates(-1.5,1.38,0,['#edba76','#b98245','#d2a25c'])}
   }else if(kind==='robotics'){
@@ -153,7 +153,7 @@ function selectUnit(id,scroll=false){
  const u=units.find(v=>v.id===id);if(!u)return;
  for(const b of buttons){const current=Number(b.dataset.unit)===id;b.classList.toggle('selected',current);b.setAttribute('aria-pressed',String(current))}
  document.getElementById('unitNumber').textContent='Unit '+u.id;document.getElementById('unitName').textContent=u.name;document.getElementById('unitTitle').textContent=u.title;document.getElementById('summary').textContent=u.summary;drawMini(document.getElementById('detailCanvas'),u.kind);
- const status=document.getElementById('status');status.textContent=u.route?'● 18 core lessons + 2 extensions':'🔒 Locked · planned';status.classList.toggle('live',Boolean(u.route));
+ const status=document.getElementById('status');status.textContent=u.route?'● 18 core lessons + 2 extensions + challenge':'🔒 Locked · planned';status.classList.toggle('live',Boolean(u.route));
  const play=document.getElementById('play');play.hidden=!u.route;if(u.route)play.setAttribute('href',u.route);else play.removeAttribute('href');
  document.getElementById('stationsWrap').hidden=!u.route;document.getElementById('playNote').hidden=!u.route;document.getElementById('lockedNote').hidden=Boolean(u.route);
  if(scroll&&matchMedia('(max-width:740px)').matches)detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
