@@ -9,11 +9,11 @@ A self-contained WebGL proof of concept for CodeBronx Game Lab. Original low-pol
 - Characters remain scripted. No multiplayer, AI backend, or production school-owned infrastructure.
 
 ## Gradual release sequence
-Each station has three instructional phases aligned with the same objective:
+Each station begins with three instructional phases aligned with the same objective. The learner starts at Mild, and only needs additional instruction in the difficulty where they struggle:
 1. **I Do** — Time-based, replayable 3D chef modeling animates every selected or removed fraction slice and narrates the strategy. The learner cannot enter We Do until the animation finishes; this is not assessed.
 2. **We Do (50% guided)** — One of two solution steps is already modeled: some equal groups, the first addend, or the original starting amount. The learner completes the remaining step. Hints are available. Reset restores the worked starting model.
-3. **You Do** — Five different customer orders (randomly drawn and shuffled from tiered banks) begin with an empty model and no hints. Correctness, attempts, and action history are recorded as independent evidence, separate from guided practice.
-Station completion requires delivering all five orders and passing the challenge coin gate. The evidence view and JSON export distinguish guided and independent attempts; they do not claim validated mastery.
+3. **You Do** — Randomized orders (from the current difficulty bank) begin with an empty model and no hints. Correctness, first-attempt streaks, attempts, and action history are recorded as independent evidence, separate from guided practice.
+Station completion requires passing all three difficulty checkpoints, with at least six independent first-attempt successes overall. The evidence view and JSON export distinguish guided and independent attempts; they do not claim validated mastery.
 
 ## Shop-management loop
 - Independent You Do scenarios now bring a named 3D customer into the shop. Their order is only delivered after the fraction model is correct and enough dough is available.
@@ -24,12 +24,12 @@ Station completion requires delivering all five orders and passing the challenge
 - At shift completion, use coins to install a storage rack or better oven. Upgrades appear in the 3D world and affect resource grants or revenue. Stock, coins, cumulative served customers, reputation and upgrades carry over across replayed shifts in the current browser session.
 - Shop activity and instructional evidence remain separate; the exported anonymous JSON includes both. Refreshing the page resets the session, so no actual student record is stored.
 
-## Independent challenge gate
-- Each round randomly chooses two Mild, two Medium, and one Spicy problem, then shuffles the five. Mild = single-step quantities within one whole; Medium = crossing a whole-pizza boundary; Spicy = a multistep order (extra fraction after equal groups, third guest when adding, two cancellations when subtracting).
-- The independent problem banks are generated from valid grade-4 like-denominator fraction quantities and limited to three pizza trays. Questions within a round are unique; a new round avoids the previous round's problems as well as the current worked examples. The tiers are prototype instructional-design choices, not validated difficulty ratings.
-- Each order displays its difficulty and round progress. The evidence view and anonymous JSON record the difficulty per attempt and the round's difficulty sequence.
-- Each You Do round begins with 4 challenge coins. Each correct order earns 4 once; each incorrect submission costs 3, with a floor of zero. I Do and We Do remain unscored.
-- A student must deliver all five orders and retain at least 21 challenge coins to unlock the next station. A perfect round earns 24; one mistake can still pass with 21. Two mistakes cannot pass.
-- Reaching zero immediately or finishing below 12 requires a return to I Do at the same station, followed by We Do and a fresh You Do round.
-- Challenge coins are distinct from the shop economy. Missing dough does not deduct challenge coins; a correct order waiting for stock is scored only once.
-- Evidence records per-attempt coin changes, round balances, outcomes, and station completion. Tests: `node game-lab/3d/test.cjs`. These adjustable thresholds are prototype game rules, not validated mastery cut scores.
+## Adaptive independent checkpoints
+- The three difficulty tiers progress Mild → Medium → Spicy at each of the three stations. Mild = single-step within a whole; Medium = crossing a whole-pizza boundary; Spicy = a multistep order (extra fraction after equal groups, a third guest when adding, or two cancellations when subtracting).
+- Each tier requires **two consecutive fresh orders correct on the first attempt** and at least eight challenge coins. At least six independent problems are needed per station on a perfect path; there is no fixed maximum on randomized practice.
+- Each tier attempt starts at six challenge coins. Its first two correct first attempts award four coins each (maximum eight earned), each incorrect submission subtracts three, and corrected submissions earn no challenge coins or streak credit. Additional first-try successes after the reward cap still count toward mastery streaks. Shop coins and inventory remain separate.
+- An incorrect response resets the streak to zero. A correction can serve the customer but the next question stays at the same difficulty. Two consecutive questions missed on the first attempt, zero coins, or a completed streak below eight coins trigger targeted review. The chef demonstrates a current-tier example, We Do provides a worked step, and the learner returns to that tier with a fresh question and balance; prior passed tiers remain unlocked.
+- Upon passing Mild or Medium, the next tier opens directly in You Do. A more challenging I Do and We Do are available through targeted review if needed. Spicy animations model both steps, and guided practice pre-models the first combined operation.
+- Tier-specific question bags draw without replacement until the bank is exhausted, then recycle while excluding recent questions. The bank contains original positive, grade-4 like-denominator problems limited to three pizza trays; training and independent practice share the same non-repeating draw bags.
+- The dashboard and JSON record difficulty, first-attempt correctness, streak before/after, change in coins, checkpoint attempts, reasons for review, and cleared stations. These configurable prototype rules are not validated mastery measures or difficulty calibrations.
+- Test with `node game-lab/3d/test.cjs`.
