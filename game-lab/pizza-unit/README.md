@@ -1,0 +1,12 @@
+# CodeBronx Grade 4 Unit 3 — Pizza Shop
+
+Playable lesson sequence at /game-lab/pizza-unit/, entered from Learning City. The original /game-lab/3d/ Pizza Shift shop simulator remains intact and separately playable. The new mode reuses its original WebGL renderer, pizza models, characters, and restaurant look, with an instructional workbench rather than free walking/restocking.
+
+## Curriculum
+18 sequential core lessons + two optional extension levels after core completion. Original learning missions use the scope and goals of the openly licensed IM K–5 Math Grade 4 Unit 3 first edition (2021), not a reproduction of its lesson plans or assessments. Each manifest entry links its source lesson. Section A lessons 1–6 target equal groups and multiplication; B 7–14 targets decomposition, sums/differences, mixed numbers and fractional measurement line plots; C 15–18 targets equivalence and tenths/hundredths sums. 19–20 are optional game adaptations: the sign extension is a constrained trim-length task, not an open-ended design project. NYS standards codes are a draft crosswalk; equation selection and model construction are evidence of sampled lesson objectives, not full standards mastery.
+
+## Interaction and game logic
+- Grouped trays, pizza fractions, movable number-line marker, physical measurement plot and hundredths boards are literal 3D game objects. Accessible plus/minus controls also work without WebGL.
+- Each lesson starts at Mild with animated I Do, partially worked We Do, and randomized You Do. Medium/Spicy unlock after success. Mistakes cost 3 coins and reset streak; two missed first attempts or zero coins trigger same-tier review. Two sequential correct first attempts and 8 coins required; each tier starts at 6 coins and the first two first-try correct orders earn 4 each. Corrected answers do not earn streak or challenge coins. Conceptual reasoning selection and model accuracy both count. Shop coins earned independently.
+- Required lessons unlock sequentially; optional ones after lesson 18. Prior cleared lesson/checkpoint states stay available during the current page visit. Leaving the unit resets the session. No storage or student identifiers. Evidence export is opt-in and anonymous. No unit boss assessment yet (Phase 3).
+- Run node test.cjs for generator checks, adaptive scoring, progression and model validity checks. Preview all contexts and accessibility with the browser; do not use real student data until school-controlled deployment, educator validation and accessibility testing.
