@@ -73,3 +73,16 @@ for(const kind of ['garden','studio']){
  }
 }
 console.log('PASS: '+count+' distinct scenarios across six preview tier banks, same lesson player for both packs; constructed evidence, correction penalties, same-tier review, all tier gates, checkpoint retry, schema, non-contiguous lesson IDs, optional gates, and both 3D model scenes.');
+// Browser scripts share the same global lexical environment: check all three real HTML script orders.
+for(const page of ['../pizza-unit/index.html','../engine-lab/garden.html','../engine-lab/studio.html']){
+ const filename=path.resolve(__dirname,page),html=fs.readFileSync(filename,'utf8'),elements={};
+ const document={documentElement:{dataset:{demo:page.includes('studio')?'studio':'garden'}},body:{insertAdjacentHTML(where,content){assert.ok(content.includes('id="lessonView"'))}},getElementById:id=>elements[id]??(elements[id]=new El()),createElement:t=>new El(t)};
+ const ctx=vm.createContext({document,window:{scrollTo(){},confirm(){return true}},setTimeout(){return 1},clearTimeout(){},console,structuredClone});
+ for(const [,src] of html.matchAll(/<script src="([^"]+)"><\/script>/g)){
+   const script=path.resolve(path.dirname(filename),src.split('?')[0]);
+   vm.runInContext(fs.readFileSync(script,'utf8'),ctx,{filename:script});
+ }
+ assert.ok(elements.unitTitle.textContent!==''&&elements.unitTitle.textContent!=='Learning City');
+ assert.ok(elements.lessonList.children.length>0);
+ console.log('PASS browser script order and initialization: '+page);
+}
