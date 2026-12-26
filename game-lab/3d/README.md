@@ -1,8 +1,8 @@
 # Pizza Shift 3D
-A self-contained WebGL proof of concept for CodeBronx Game Lab. Original low-poly geometry, camera, lighting and interaction; no external 3D library or assets. Load index.html in a WebGL-enabled browser. No installation or external API required.
+A self-contained WebGL proof of concept for CodeBronx Game Lab. Original block-style geometry, avatar-following camera, city scenery, lighting and interaction; no external 3D library or assets. Load index.html in a WebGL-enabled browser. No installation or external API required.
 - Walk with WASD, arrows, the touch D-pad, or tap the ground. Tap the highlighted label to walk to that station; when in range press E or Interact.
-- Three curriculum-based fraction missions. Build 3D pizza models with slices, submit, retry or use hints, and visit the next station.
-- Rotate the view, replay with different scenarios, and inspect anonymous session data using Evidence.
+- Three curriculum-based fraction missions in a single walkable 3D shop. Observe the chef’s I Do animation on a physical countertop; We Do and You Do reuse the same trays. Tap a physical pizza to add a slice, Shift-click or use the accessible minus buttons to remove one. Submit and feedback appear as in-world HUDs; there is no detached model canvas.
+- Rotate the third-person camera while exploring, replay with different scenarios, and inspect anonymous session data using Evidence. The surrounding street and buildings are decorative scenery; movement is currently restricted to the shop walkway.
 - The 2D version remains at /game-lab/.
 - Uses open learning goals from IM K–12 Math first edition, Grade 4 Unit 3 (CC BY 4.0). The game scenarios and geometry are original. NYS alignment is pending.
 - This is a public prototype. No accounts or persistent app storage; hosting access logs may exist. Do not use with real student data.
@@ -20,7 +20,7 @@ Station completion requires passing all three difficulty checkpoints, with at le
 - Each used pizza tray consumes one dough ball; practice, mistakes, and hints do not consume resources. Efficiently using the minimum number of trays adds a two-coin bonus.
 - A separate pantry replenishes ingredients for three virtual coins per two dough balls. Limited emergency dough avoids bankrupting a learner's ability to continue.
 - A correct independent response is logged once even if an order must wait for inventory. The player can leave for the pantry, restock, and return without re-solving.
-- Each delivered order earns shop coins and reputation, and customers leave the shop after service. The physical worktop also reflects the animated fraction model.
+- Each delivered order earns shop coins and reputation, and customers leave the shop after service. The physical worktop is the interactive fraction model; the chef animates and customers arrive in the same scene.
 - At shift completion, use coins to install a storage rack or better oven. Upgrades appear in the 3D world and affect resource grants or revenue. Stock, coins, cumulative served customers, reputation and upgrades carry over across replayed shifts in the current browser session.
 - Shop activity and instructional evidence remain separate; the exported anonymous JSON includes both. Refreshing the page resets the session, so no actual student record is stored.
 
