@@ -24,7 +24,7 @@ let cp=C.newCheckpoint();cp=C.score(cp,true,1);assert.equal(cp.coins,10);cp=C.sc
 cp=C.newCheckpoint();cp=C.score(cp,false,1);assert.equal(cp.coins,3);assert.equal(cp.streak,0);cp=C.score(cp,true,2);assert.equal(cp.coins,3);assert.equal(cp.streak,0);cp=C.score(cp,false,1);assert.equal(cp.status,'review');
 cp=C.newCheckpoint();cp=C.score(cp,true,1);cp=C.score(cp,false,1);cp=C.score(cp,true,2);cp=C.score(cp,true,1);cp=C.score(cp,true,1);assert.equal(cp.coins,11);assert.equal(cp.status,'pass');
 cp=C.newCheckpoint();cp=C.score(cp,true,1);cp=C.score(cp,false,1);cp=C.score(cp,false,2);cp=C.score(cp,true,3);cp=C.score(cp,true,1);cp=C.score(cp,false,1);cp=C.score(cp,true,2);cp=C.score(cp,true,1);cp=C.score(cp,true,1);assert.equal(cp.status,'review');assert.equal(cp.coins,5);
-const cleared=new Set();assert.ok(C.unlocked(1,cleared));assert.ok(!C.unlocked(2,cleared));assert.ok(!C.unlocked(19,cleared));cleared.add(1);assert.ok(C.unlocked(2,cleared));assert.ok(!C.unlocked(3,cleared));cleared.add(18);assert.ok(C.unlocked(19,cleared)&&C.unlocked(20,cleared));
+const cleared=new Set();assert.ok(C.unlocked(1,cleared));assert.ok(!C.unlocked(2,cleared));assert.ok(!C.unlocked(19,cleared));cleared.add(1);assert.ok(C.unlocked(2,cleared));assert.ok(!C.unlocked(3,cleared));for(let id=2;id<=18;id++)cleared.add(id);assert.ok(C.unlocked(19,cleared)&&C.unlocked(20,cleared));
 // Simulate actual page logic, including complete unit traversal and targeted review.
 class El{
  constructor(tag='div',cls=''){this.tag=tag;this.className=cls;this.children=[];this.dataset={};this.attrs={};this.style={};this.hidden=false;this.disabled=false;this.textContent='';this.classList={toggle(){}}}
@@ -34,8 +34,8 @@ class El{
  querySelectorAll(s){return this.children.flatMap(e=>e.tag===s?[e]:e.querySelectorAll(s))}
 }
 const els={},timers=new Map();let timerId=0;
-const ctx=vm.createContext({Curriculum:C,document:{getElementById:id=>els[id]??(els[id]=new El()),createElement:t=>new El(t)},window:{scrollTo(){},confirm(){return true}},PizzaWorkbench:class{draw(){}},setTimeout:f=>{timers.set(++timerId,f);return timerId},clearTimeout:id=>timers.delete(id),console});
-const run=s=>vm.runInContext(s,ctx);run(fs.readFileSync(path.join(__dirname,'game.js'),'utf8'));
+const ctx=vm.createContext({LessonPack:require('./pack.js')(class{draw(){}}),document:{getElementById:id=>els[id]??(els[id]=new El()),createElement:t=>new El(t)},window:{scrollTo(){},confirm(){return true}},PizzaWorkbench:class{draw(){}},setTimeout:f=>{timers.set(++timerId,f);return timerId},clearTimeout:id=>timers.delete(id),console});
+const run=s=>vm.runInContext(s,ctx);run(fs.readFileSync(path.join(__dirname,'../engine/player.js'),'utf8'));
 function flush(){let n=0;while(timers.size&&n++<500){let [id,cb]=timers.entries().next().value;timers.delete(id);cb()}assert.ok(n<500)}
 function solve(){run('run.values=run.q.answer.slice();run.answers=C.E.examples(run.q);submit()')}
 function train(){assert.equal(run('run.phase'),'do');assert.equal(els.primary.disabled,true);flush();assert.equal(run('run.demoDone'),true);assert.equal(els.primary.disabled,false);run('submit()');assert.equal(run('run.phase'),'we');solve();assert.equal(run('run.locked'),true);run('submit()');assert.equal(run('run.phase'),'you')}
@@ -58,6 +58,7 @@ const eq=C.E.eq('example','2 × 1/3','2/3');assert.ok(C.E.assess({fields:[eq]},[
 console.log('PASS: '+generated+' unique bank scenarios checked; all 60 lesson-tier banks; adaptive penalties, retries and review; all 18 sequential core lessons plus two optional extensions; constructed evidence, 20-topic checkpoint and retry, evidence and lesson gates.');
 // Exercise every physical model with a recording renderer; geometry and pick targets must be finite.
 const wctx=vm.createContext({document:{createElement:()=>new El()},Math,Float32Array,devicePixelRatio:1});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../engine/renderer.js'),'utf8'),wctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'world.js'),'utf8'),wctx);
 const render=(q)=>{
  wctx.q=q;return vm.runInContext(`(()=>{
