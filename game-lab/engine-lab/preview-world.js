@@ -20,7 +20,10 @@ class PreviewWorkbench{
   this.last=[q,values.slice(),phase,gesture];const w=this.r,c=this.canvas;if(!w||!c.clientWidth||!c.clientHeight)return;
   this.labels.replaceChildren();this.hit=[];
   const zoom=Math.max(1,1.2/(c.clientWidth/c.clientHeight));
-  const at=[0,1,-.6],eye=[.12,1+7.7*zoom,-.6+8.1*zoom];if(!w.begin(eye,at,'a9d1df',.82))return;
+  const at=[0,1,-.6],eye=[0,1+7.7*zoom,-.6+8.1*zoom];
+  // Orthographic studio camera: equal physical lengths remain equal on screen.
+  const ortho=q.model==='strip'?Math.hypot(7.7,8.1)*zoom*Math.tan(.82/2):0;
+  if(!w.begin(eye,at,'a9d1df',.82,ortho))return;
   if(q.model==='array')this.garden(w,q,values,phase,gesture);else this.studio(w,q,values,phase,gesture);
  }
  garden(w,q,v,phase,g){
@@ -60,6 +63,7 @@ class PreviewWorkbench{
   human(w,-3.8,-3.35,0,'b87749','8863a0','edd3a5',0,phase==='do'?g:0,true,.12);
   human(w,4.1,2.3,Math.PI,'966044','537c87','e3b873',0,0,false);
   const length=6.2,height=.90,left=-length/2;
+  for(const x of [left,left+length])box(w,x,1.313,-.65,.05,.035,2.65,'83734f');
   for(let i=0;i<2;i++){
    const z=-1.5+i*1.7,d=q.denoms[i],cell=length/d;
    box(w,0,1.33,z,length+.10,.11,height+.1,'3b575e');
