@@ -14,3 +14,12 @@ Each station now has three distinct problems aligned with the same objective:
 2. **We Do (50% guided)** — One of two solution steps is already modeled: some equal groups, the first addend, or the original starting amount. The learner completes the remaining step. Hints are available. Reset restores the worked starting model.
 3. **You Do** — A different order begins with an empty model and no hints. Correctness, attempts, and action history are recorded as independent evidence, separate from guided practice.
 Station completion requires a correct You Do response. The evidence view and JSON export distinguish guided and independent attempts; they do not claim validated mastery.
+
+## Shop-management loop
+- Independent You Do scenarios now bring a named 3D customer into the shop. Their order is only delivered after the fraction model is correct and enough dough is available.
+- Each used pizza tray consumes one dough ball; practice, mistakes, and hints do not consume resources. Efficiently using the minimum number of trays adds a two-coin bonus.
+- A separate pantry replenishes ingredients for three virtual coins per two dough balls. Limited emergency dough avoids bankrupting a learner's ability to continue.
+- A correct independent response is logged once even if an order must wait for inventory. The player can leave for the pantry, restock, and return without re-solving.
+- Each delivered order earns shop coins and reputation, and customers leave the shop after service. The physical worktop also reflects the animated fraction model.
+- At shift completion, use coins to install a storage rack or better oven. Upgrades appear in the 3D world and affect resource grants or revenue. Stock, coins, cumulative served customers, reputation and upgrades carry over across replayed shifts in the current browser session.
+- Shop activity and instructional evidence remain separate; the exported anonymous JSON includes both. Refreshing the page resets the session, so no actual student record is stored.
