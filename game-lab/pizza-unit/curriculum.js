@@ -2,7 +2,9 @@
    All arithmetic uses integer fractional units. No remote services or learner data. */
 (function(root){
 'use strict';
-const E=typeof module!=='undefined'&&module.exports?require('./math-evidence.js'):root.MathEvidence;
+const isNode=typeof module!=='undefined'&&module.exports;
+const E=isNode?require('../engine/math-evidence.js'):root.MathEvidence;
+const Core=isNode?require('../engine/core.js'):root.LearningCore;
 const specificStandards=['4a','4a, NF.4c','4a','4b','4a, NF.4b','4c','3b','3a, NF.3b, NF.3c','3a, NF.3c','3c, NF.3d','3c, NF.3d','3c, NF.3d','MD.4','MD.4, NF.3c, NF.3d','1, NF.2, NF.3d','5','5','5, NF.4c','3c, NF.3d, NF.4','3d, NF.4c'];
 const lessons=[
  [1,'Equal groups of unit fractions','Build equal groups made from one unit fraction.','NY-4.NF.4','groups'],
@@ -26,7 +28,6 @@ const lessons=[
  [19,'Flexible with fractions','Apply multiplication, addition and subtraction in a new shop situation.','NY-4.NF.3, NY-4.NF.4','slices',true],
  [20,'Design a shop sign','Use fractional-length sign tiles and calculations to satisfy a design constraint.','NY-4.NF.3, NY-4.NF.4','groups',true]
 ].map(([id,title,objective,standard,model,optional=false])=>({id,title,objective,standard:(specificStandards[id-1].startsWith('MD.')?specificStandards[id-1]:'NF.'+specificStandards[id-1]).split(', ').map(x=>'NY-4.'+x).join(', '),model,optional,section:id<=6?'A':id<=14?'B':'C',source:'https://im.kendallhunt.com/k5/teachers/grade-4/unit-3/lesson-'+id+'/preparation.html'}));
-const LEVELS=['Mild','Medium','Spicy'], RULES={start:6,reward:4,penalty:3,minimum:8,streak:2,rewardCap:2,missLimit:2,maxOrders:5,minLessonItems:5};
 const f=(n,d)=>n+'/'+d, mixed=(n,d)=>n>=d?(n%d?Math.floor(n/d)+' '+f(n%d,d):String(n/d)):f(n,d);
 const canonical=(n,d,slots)=>Array.from({length:slots},(_,i)=>Math.max(0,Math.min(d,n-i*d)));
 const rand=seed=>{let v=seed>>>0;return ()=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return v/4294967296}};
@@ -114,16 +115,6 @@ function scenario(id,tier,seed){
  q.signature=[id,q.prompt,q.answer.join(','),correct,(q.measurements||[]).join(',')].join('|');return q;
 }
 function checkModel(q,values){if(values.length!==q.answer.length||values.some(v=>!Number.isInteger(v)||v<0||v>(q.model==='line'?q.max:q.model==='plot'?10:q.denom)))return false;if(q.splitTarget!==undefined)return sum(values)===q.splitTarget&&(q.signDesign?values.length===3&&values.every(v=>v>0)&&values[0]===values[1]&&values[2]!==values[0]:values.filter(v=>v>0).length>=2);return q.exact?values.length===q.answer.length&&values.every((v,i)=>v===q.answer[i]):sum(values)===sum(q.answer)}
-function bank(id,tier){const out=new Map();for(let i=0;i<400;i++){let q=scenario(id,tier,i*7919+83);out.set(q.signature,q)}return [...out.values()]}
-function freshQuestion(id,tier,bags,rng=Math.random,exclude=new Set(),predicate=()=>true){const key=id+':'+tier;if(!bags[key])bags[key]={bank:bank(id,tier),used:new Set(),recent:[]};const b=bags[key],eligible=b.bank.filter(predicate);if(!eligible.length)throw Error('No suitable task');let fresh=eligible.filter(q=>!b.used.has(q.signature)&&!b.recent.includes(q.signature)&&!exclude.has(q.signature));if(!fresh.length)fresh=eligible.filter(q=>!b.recent.includes(q.signature)&&!exclude.has(q.signature));if(!fresh.length){b.used.clear();fresh=eligible.filter(q=>!b.recent.includes(q.signature))}if(!fresh.length)fresh=eligible.filter(q=>q.signature!==b.recent.at(-1));if(!fresh.length)fresh=eligible;let q=fresh[Math.floor(rng()*fresh.length)];b.used.add(q.signature);b.recent.push(q.signature);if(b.recent.length>4)b.recent.shift();return structuredClone(q)}
-function newCheckpoint(){return {coins:RULES.start,streak:0,misses:0,rewarded:0,status:'active',reason:''}}
-function score(checkpoint,correct,attempt){
- let c={...checkpoint};if(c.status!=='active')return c;
- if(!correct){c.coins=Math.max(0,c.coins-RULES.penalty);c.streak=0;if(attempt===1)c.misses++;if(c.coins===0||c.misses>=RULES.missLimit){c.status='review';c.reason=c.coins===0?'No challenge coins remaining.':'Two consecutive missed first attempts.'}}
- else if(attempt===1){c.streak++;c.misses=0;if(c.rewarded<RULES.rewardCap){c.coins+=RULES.reward;c.rewarded++}if(c.streak>=RULES.streak){c.status=c.coins>=RULES.minimum?'pass':'review';c.reason=c.status==='pass'?'Two first-try successes in a row and enough coins.':'Correct streak, but below the coin minimum.'}}
- return c;
-}
-function unlocked(id,cleared){return id===1||id<=18&&cleared.has(id-1)||id>18&&cleared.has(18)}
-const api={E,lessons,LEVELS,RULES,f,mixed,sum,canonical,scenario,bank,freshQuestion,checkModel,newCheckpoint,score,unlocked};
+const api=Core.createCurriculum({E,lessons,scenario,checkModel,canonical});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Curriculum=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

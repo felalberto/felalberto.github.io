@@ -11,3 +11,6 @@ Playable from Learning City at /game-lab/pizza-unit/. Original /game-lab/3d/ Piz
 
 ## Test
 Run `node test.cjs` for generator validity (all 60 lesson-tier banks), exact response validation, alternate answers, simulated progression/review, 20 checkpoint items/targeted retry and geometry. Map and old game tests remain separate. Browser, classroom and accessibility review are separate release gates.
+
+## Phase 4
+The lesson player, progression policy, exact response validation, shared HTML/CSS and rendering primitives now reside in `../engine/`. Unit 3 retains its own curriculum generator, theme/model adapter and scene. See the [engine contract](../engine/README.md) and [developer preview lab](../engine-lab/). The nine-unit world still has only Unit 3 playable.
