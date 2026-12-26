@@ -63,22 +63,22 @@ footer{max-width:1320px;color:#657664;font-size:11px;margin:0 auto;padding:12px 
 </section>
 <aside class="detail" id="unitDetail" aria-label="Selected curriculum unit">
 <div class="detail-art"><span class="pill" id="unitNumber">Unit 3</span><canvas width="400" height="236" id="detailCanvas" aria-hidden="true"></canvas></div>
-<div class="detail-body"><h2 id="unitName">Pizza Shop</h2><h3 id="unitTitle">Extending Operations to Fractions</h3><div id="status" class="live" aria-live="polite">● Playable prototype</div><p id="summary">Practice fraction operations while running a neighborhood pizza shop.</p>
-<div id="stationsWrap"><p style="font-weight:800;margin-bottom:0">Current practice stations</p><ul class="stations" id="stations"><li><span>1</span>Equal groups of fractions</li><li><span>2</span>Adding fractions</li><li><span>3</span>Subtracting fractions</li></ul></div>
-<a id="play" class="play" href="../3d/">Enter Pizza Shop <span aria-hidden="true">▶</span></a>
-<p class="note" id="playNote">This is a playable portion of Unit 3, not the complete unit. Game progress is kept during each visit only; leaving resets it.</p>
+<div class="detail-body"><h2 id="unitName">Pizza Shop</h2><h3 id="unitTitle">Extending Operations to Fractions</h3><div id="status" class="live" aria-live="polite">● 18 core lessons + 2 extensions</div><p id="summary">Complete fraction-operation missions while running a neighborhood pizza shop.</p>
+<div id="stationsWrap"><p style="font-weight:800;margin-bottom:0">Core lesson sections</p><ul class="stations" id="stations"><li><span>A</span>Equal groups of fractions · 6 lessons</li><li><span>B</span>Addition and subtraction · 8 lessons</li><li><span>C</span>Tenths and hundredths · 4 lessons</li></ul></div>
+<a id="play" class="play" href="../pizza-unit/">Enter Pizza Shop <span aria-hidden="true">▶</span></a>
+<p class="note" id="playNote">The lesson sequence is playable; the end-of-unit challenge is planned. Progress is kept during this page visit only.</p>
 <div class="locked-note" id="lockedNote" hidden>Not available yet. You can preview the unit, but cannot enter its game.</div>
 </div></aside>
 </div>
 </main>
-<footer>Curriculum sequence based on <a href="https://im.kendallhunt.com/k5/teachers/grade-4/course-guide/scope-and-sequence.html" target="_blank" rel="noopener noreferrer">Illustrative Mathematics® K–5 Math, Grade 4, first edition</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Locations and gameplay are original CodeBronx concepts. NYS alignment and full lesson sequences are planned. No accounts or student data collection in this demo; hosting access logs may exist.</footer>
+<footer>Curriculum sequence based on <a href="https://im.kendallhunt.com/k5/teachers/grade-4/course-guide/scope-and-sequence.html" target="_blank" rel="noopener noreferrer">Illustrative Mathematics® K–5 Math, Grade 4, first edition</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Locations and gameplay are original CodeBronx concepts. Unit 3 has a draft NYS standards mapping and playable lesson sequence. No accounts or student data collection in this demo; hosting access logs may exist.</footer>
 <script>
 'use strict';
 // This is the current curriculum manifest. Only a published route permits entry.
 const units=[
  {id:1,name:'Community Garden',short:'Factors & multiples',title:'Factors and Multiples',kind:'garden',summary:'Design planting beds, find factor pairs, and explore multiples and prime and composite numbers.'},
  {id:2,name:'Bakery',short:'Fraction comparison',title:'Fraction Equivalence and Comparison',kind:'bakery',summary:'Compare and represent equivalent fractions by preparing and sharing baked goods.'},
- {id:3,name:'Pizza Shop',short:'Fraction operations',title:'Extending Operations to Fractions',kind:'pizza',summary:'Practice fraction operations while running a neighborhood pizza shop.',route:'../3d/'},
+ {id:3,name:'Pizza Shop',short:'Fraction operations',title:'Extending Operations to Fractions',kind:'pizza',summary:'Complete fraction-operation missions while running a neighborhood pizza shop.',route:'../pizza-unit/'},
  {id:4,name:'Bodega',short:'Place value & decimals',title:'From Hundredths to Hundred-thousands',kind:'market',summary:'Represent tenths and hundredths, compare decimals, and explore whole-number place value.'},
  {id:5,name:'Delivery Center',short:'Comparison & measurement',title:'Multiplicative Comparison and Measurement',kind:'delivery',summary:'Compare quantities, convert measurements, and solve delivery challenges.'},
  {id:6,name:'Warehouse',short:'Multiply & divide',title:'Multiplying and Dividing Multi-digit Numbers',kind:'warehouse',summary:'Organize shipments using multi-digit multiplication and division.'},
@@ -153,7 +153,7 @@ function selectUnit(id,scroll=false){
  const u=units.find(v=>v.id===id);if(!u)return;
  for(const b of buttons){const current=Number(b.dataset.unit)===id;b.classList.toggle('selected',current);b.setAttribute('aria-pressed',String(current))}
  document.getElementById('unitNumber').textContent='Unit '+u.id;document.getElementById('unitName').textContent=u.name;document.getElementById('unitTitle').textContent=u.title;document.getElementById('summary').textContent=u.summary;drawMini(document.getElementById('detailCanvas'),u.kind);
- const status=document.getElementById('status');status.textContent=u.route?'● Playable prototype':'🔒 Locked · planned';status.classList.toggle('live',Boolean(u.route));
+ const status=document.getElementById('status');status.textContent=u.route?'● 18 core lessons + 2 extensions':'🔒 Locked · planned';status.classList.toggle('live',Boolean(u.route));
  const play=document.getElementById('play');play.hidden=!u.route;if(u.route)play.setAttribute('href',u.route);else play.removeAttribute('href');
  document.getElementById('stationsWrap').hidden=!u.route;document.getElementById('playNote').hidden=!u.route;document.getElementById('lockedNote').hidden=Boolean(u.route);
  if(scroll&&matchMedia('(max-width:740px)').matches)detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});

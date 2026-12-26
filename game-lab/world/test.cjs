@@ -17,13 +17,13 @@ assert.equal(run('units.length'),9);
 assert.equal(run('units.filter(u=>u.route).length'),1);
 assert.equal(run('units.find(u=>u.route).id'),3);
 assert.equal(elements.map.children.length,9);
-assert.equal(elements.play.attrs.href,'../3d/');
+assert.equal(elements.play.attrs.href,'../pizza-unit/');
 for(let id=1;id<=9;id++){
  run('selectUnit('+id+')');
  assert.equal(elements.play.hidden,id!==3);
  assert.equal(elements.lockedNote.hidden,id===3);
  assert.equal(elements.stationsWrap.hidden,id!==3);
- assert.equal(elements.play.attrs.href,id===3?'../3d/':undefined);
+ assert.equal(elements.play.attrs.href,id===3?'../pizza-unit/':undefined);
  assert.equal(elements.map.children[id-1].attrs['aria-pressed'],'true');
  assert.equal(elements.map.children.filter(b=>b.attrs['aria-pressed']==='true').length,1);
 }
