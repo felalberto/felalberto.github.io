@@ -33,3 +33,5 @@ Evidence schema v2 adds pack ID, stable lesson key, source lesson reference, com
 - `node game-lab/world/test.cjs`, `node game-lab/test.cjs`, `node game-lab/3d/test.cjs`: map access and legacy game regression.
 
 These are synthetic automated tests; classroom effectiveness, usability, accessibility, multilingual/ELA assessment, NYS objective crosswalk and mobile-device testing remain open. The garden preview samples only part of Unit 1 lesson 1; the art preview samples part of Unit 2 lesson 7. Completion of a preview does not unlock or certify a full unit.
+
+Studio preview uses orthographic 3D projection so same-size wholes have equal screen lengths, with correct pointer-ray intersection. Browser-script-order tests also verify that all three player pages initialize with shared global scripts.
