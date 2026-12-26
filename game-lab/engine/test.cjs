@@ -86,3 +86,16 @@ for(const page of ['../pizza-unit/index.html','../engine-lab/garden.html','../en
  assert.ok(elements.lessonList.children.length>0);
  console.log('PASS browser script order and initialization: '+page);
 }
+// Orthographic studio comparison: equal world lengths appear equal at any row depth;
+// convert a projected cell back to its correct physical point for touch selection.
+const opt=vm.runInContext(`(()=>{
+ const eye=[0,8.7,7.5],at=[0,1,-.6],W=800,H=500,half=5;
+ const m=mul(orthographic(half,W/H,.1,160),look(eye,at));
+ const screen=(x,y,z)=>{const p=point(m,[x,y,z]);return[(p[0]/p[3]+1)*W/2,(1-p[1]/p[3])*H/2]};
+ const a=screen(-3.1,1.34,-1.5),b=screen(3.1,1.34,-1.5),c=screen(-3.1,1.34,.2),d=screen(3.1,1.34,.2);
+ const sample=screen(1.25,1.34,.2),pick=rayPlane(eye,at,.82,W,H,...sample,1.34,half);
+ return {len1:b[0]-a[0],len2:d[0]-c[0],start1:a[0],start2:c[0],pick};
+})()`,wctx);
+assert.ok(Math.abs(opt.len1-opt.len2)<1e-6);assert.ok(Math.abs(opt.start1-opt.start2)<1e-6);
+assert.ok(Math.abs(opt.pick[0]-1.25)<1e-5&&Math.abs(opt.pick[1]-.2)<1e-5);
+console.log('PASS: equal strip display lengths, aligned endpoints and orthographic pointer projection.');
