@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {buildActor} from './actors.js';
+import {buildActor} from './actors.js?v=3';
 const container=document.getElementById('world');
 const scene=new T.Scene();scene.background=new T.Color('#263e59');scene.fog=new T.FogExp2('#233446',.009);
 const camera=new T.PerspectiveCamera(72,1,.06,95);
@@ -140,13 +140,13 @@ const shots=[
  {p:[5.55,2.05,4.2],l:[10.9,2.25,4.0],h:[11.05,2.0,4.0],via:[[5.0,1.66,-1.0]],name:'Screening display'},
  {p:[5.95,1.68,8.02],l:[9.65,1.64,8.25],h:[9.51,1.50,8.20],via:[[5.2,1.66,7.48]],name:'Classroom transfer terminal'}
 ];
-let speaking=false,mouthLevel=0;let ix=0,focused=false,flight=null,cinematic=null,pausedAt=0,entering=false,marker=document.getElementById('hotspot'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,arrived=0;
+let speaking=false,mouthLevel=0,guideFraming=null;let ix=0,focused=false,flight=null,cinematic=null,pausedAt=0,entering=false,marker=document.getElementById('hotspot'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,arrived=0;
 const vec=a=>new T.Vector3(...a);
 camera.position.copy(vec(shots[0].p));camera.lookAt(vec(shots[0].l));let look=vec(shots[0].l);
-function updateSize(){let r=container.getBoundingClientRect();let w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?95:68;camera.updateProjectionMatrix()}
+function updateSize(){let r=container.getBoundingClientRect();let w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?76:64;camera.updateProjectionMatrix();if(guideFraming){applyGuideFraming(guideFraming.id,false)}}
 new ResizeObserver(updateSize).observe(container);updateSize();
-function introPose(){entering=true;camera.position.set(3.2,1.68,10.78);look.set(-.6,1.62,6.85);camera.lookAt(look);flight=null}
-function go(id,focus=false,instant=false){id=Math.max(0,Math.min(7,id));let shot=shots[id],dest=vec(shot.p),target=vec(shot.l);let was=ix;ix=id;focused=focus;
+function introPose(){clearGuideFraming();entering=true;camera.position.set(3.2,1.68,10.78);look.set(-.6,1.62,6.85);camera.lookAt(look);flight=null}
+function go(id,focus=false,instant=false){clearGuideFraming();id=Math.max(0,Math.min(7,id));let shot=shots[id],dest=vec(shot.p),target=vec(shot.l);let was=ix;ix=id;focused=focus;
  if(focus){let direction=target.clone().sub(dest).normalize();dest.addScaledVector(direction,Math.min(1.03,dest.distanceTo(target)*.24));if(container.clientWidth/container.clientHeight<.85)target.y-=.55}
  if(instant||reduced){camera.position.copy(dest);look.copy(target);camera.lookAt(look);flight=null;arrived=performance.now();return 0}
  const points=[camera.position.clone()];let introTravel=entering;entering=false;
@@ -157,14 +157,46 @@ function go(id,focus=false,instant=false){id=Math.max(0,Math.min(7,id));let shot
 }
 function screenGuide(o,title,subtitle,items,idx){if(!o)return;let c=o.ctx,w=o.canvas.width,h=o.canvas.height;c.fillStyle='#102338';c.fillRect(0,0,w,h);c.fillStyle='#294b62';c.fillRect(0,0,w,88);c.fillStyle='#f2b967';c.font='bold 32px sans-serif';c.fillText(title.toUpperCase(),36,55);c.fillStyle='#c1dfeb';c.font='25px sans-serif';c.fillText(subtitle,36,133);for(let j=0;j<items.length;j++){let y=175+j*88;c.fillStyle=j===idx?'#217f8b':'#1f3f54';c.fillRect(36,y,w-72,68);c.fillStyle=j===idx?'#ffe2a7':'#c8dae3';c.font='bold 28px sans-serif';c.fillText((j+1)+'  '+items[j],58,y+43)}o.t.needsUpdate=true}
 
+// Reserve an unobstructed cinematic guide region above the dialogue and beside the source reference.
+function clearGuideFraming(){guideFraming=null;camera.clearViewOffset();camera.updateProjectionMatrix()}
+function guideSafeArea(){
+ const base=container.getBoundingClientRect(),w=base.width,h=base.height;
+ const hdr=document.querySelector(".hud").getBoundingClientRect(),mission=document.querySelector(".mission-hud").getBoundingClientRect(),dialogue=document.getElementById("dialogue").getBoundingClientRect(),ref=document.getElementById("visualReference");
+ let left=16,right=w-16,top=Math.max(hdr.bottom-base.top+12,mission.bottom-base.top+8),bottom=Math.min(h-20,dialogue.top-base.top-14);
+ // Main reference monitor uses the opposite side for the screening room.
+ if(!ref.hidden){const rr=ref.getBoundingClientRect();if(rr.left-base.left>w*.30)right=Math.min(right,rr.left-base.left-15);else left=Math.max(left,rr.right-base.left+15)}
+ if(bottom-top<100){top=Math.max(hdr.bottom-base.top+7,12);bottom=Math.max(top+75,bottom)}
+ if(right-left<100){left=12;right=w-12}
+ return {w,h,left,right,top,bottom}
+}
+function applyGuideFraming(id,move=true){
+ const a=actors[id];if(!a)return null;
+ const area=guideSafeArea(),{w,h,left,right,top,bottom}=area;
+ const center=a.root.getWorldPosition(new T.Vector3());
+ const facing=new T.Vector3(0,0,1).applyQuaternion(a.root.getWorldQuaternion(new T.Quaternion())).setY(0).normalize();
+ // Frame the full guide when space allows; prioritize the head and gestures in shorter viewports.
+ const height=Math.max(75,bottom-top),width=Math.max(80,right-left);
+ const halfTan=Math.tan(camera.fov*Math.PI/360);
+ const distance=Math.max(2.05,Math.min(4.45,Math.max(2.12*h/(2*halfTan*height*.92),1.18*h/(2*halfTan*width*.84))));
+ const target=center.clone().setY(Math.max(1.03,2.03-halfTan*distance*height/h*.91));
+ const lateral=new T.Vector3(facing.z,0,-facing.x);
+ const dest=center.clone().addScaledVector(facing,distance).addScaledVector(lateral,.18);dest.y=1.54;dest.x=Math.max(-11.45,Math.min(11.45,dest.x));dest.z=Math.max(-11.1,Math.min(11.1,dest.z));
+ // Off-axis composition keeps the actor centered in visible space, not under the HUD.
+ camera.setViewOffset(w,h,w/2-(left+right)/2,h/2-(top+bottom)/2,w,h);
+ camera.updateProjectionMatrix();
+ guideFraming={id,dest,target};
+ if(!move){camera.position.copy(dest);look.copy(target);camera.lookAt(look)}
+ return {dest,target}
+}
 function playBeat(id,beat,duration,track=""){
  cinematic={id,beat,start:performance.now(),duration:Math.max(1,duration),track,last:-1};pausedAt=0;
- const shot=shots[id]; const actor=actors[id],target=vec(shot.l);const dest=vec(shot.p);
- if(beat===0&&actor&&id!==6){actor.root.getWorldPosition(target);target.y=1.6;target.lerp(vec(shot.l),.34);let dir=target.clone().sub(dest).normalize();dest.addScaledVector(dir,.16)}
- else{let dir=target.clone().sub(dest).normalize();dest.addScaledVector(dir,.48);if([3,4,5].includes(id)){target.x+=beat%2===0?.64:-.55;target.y=1.48;dest.x+=beat%2===0?.15:-.12}if(id===2)target.y=1.86;if(id===6)target.y=2.28}
- let curve=new T.CatmullRomCurve3([camera.position.clone(),dest],false,'centripetal');flight=reduced?null:{start:performance.now(),length:Math.min(1250,duration*.23),curve,from:look.clone(),to:target};
+ const pose=applyGuideFraming(id);
+ const dest=pose?.dest||vec(shots[id].p),target=pose?.target||vec(shots[id].l);
+ let curve=new T.CatmullRomCurve3([camera.position.clone(),dest],false,'centripetal');flight=reduced?null:{start:performance.now(),length:Math.min(950,duration*.16),curve,from:look.clone(),to:target};
  if(reduced){camera.position.copy(dest);look.copy(target);camera.lookAt(look)}
 }
+const dialogueResize=new ResizeObserver(()=>{if(guideFraming&&!flight&&document.getElementById("experience").dataset.phase==="scene")applyGuideFraming(guideFraming.id,false)});
+dialogueResize.observe(document.getElementById("dialogue"));dialogueResize.observe(document.getElementById("visualReference"));
 function stopScene(){cinematic=null;pausedAt=0;boardFrames.forEach(f=>f.visible=false)}
 const originalScreens=new Map();let activeReference=null;
 function drawReference(){
@@ -216,6 +248,6 @@ function frame(tm){
 renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
 window.studioWorld={go,introPose,playBeat,finishBeat,stopScene,setPaused,setVoicing(value){speaking=value;if(!value)mouthLevel=0},setMouth(value){mouthLevel=value},
  showStage:(station,state)=>{if(station>=3&&station<=5)drawPreview(screenTextures[station-3],['ANIMATION WORKSTATION','QUALITY CONTROL','EDITING SUITE'][station-3],state);else if(station===6)drawPreview(finalScreen,'SCREENING ROOM',state)},
- setReduced:(value)=>{reduced=value;if(value)go(ix,focused,true)},setReference,clearReference,available:true};
+ setReduced:(value)=>{reduced=value;if(value){if(guideFraming){flight=null;applyGuideFraming(guideFraming.id,false)}else go(ix,focused,true)}},setReference,clearReference,available:true};
 container.dataset.ready='true';
 window.dispatchEvent(new Event('studio-world-ready'));

@@ -1,4 +1,4 @@
-# CodeBronx Animation Studio — Version 2 master instructional storyboard
+# CodeBronx Animation Studio — Version 3 master instructional storyboard
 
 **Guided e-learning:** Eight departments, on-rails POV. This is the implemented scene and checkpoint blueprint; review panel excluded.
 
@@ -22,23 +22,29 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 **Guide:** Mateo, Studio director  
 **Camera:** approach Production reception, frame guide, shift attention to referenced source or stage, then stop at checkpoint.
 
-### Scene 1.1: Welcome to the production team!
+### Scene 1.1: Welcome — your learning objectives
+- **Speech bubble:** Welcome to CodeBronx Animation Studio! I’m Mateo, your studio director. By the end of this session, you will be able to explain the benefits of digital storytelling, sequence a storyboard for a story moment, use Scratch blocks to plan, test and debug an animation, and design a classroom activity that connects storytelling with computing. We’ll practice together as we visit each department.
+- **Source:** PD Day 1 slide 6, Day 2 slide 20, Day 3 slide 16; outcomes adapted to guided module scope.
+- **Action:** Guide greets learner in reception; narration begins automatically when the learner starts.
+- **Demo duration:** 35.0 seconds; recorded voice 26.6 seconds. Read-aloud starts automatically; learner advances when ready.
+
+### Scene 1.2: Welcome to the production team!
 - **Speech bubble:** Take a look at our finished Cat and Fish project. Notice how the characters, backdrop, dialogue and actions work together to tell a story.
 - **Asset:** A finished Scratch story (Day 1 slides 14, 30)
 - **Action:** Play source-stage timeline: story.
-- **Demo duration:** 14 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 14.0 seconds; recorded voice 11.5 seconds. Read-aloud starts automatically; learner advances when ready.
 
-### Scene 1.2: What are we making?
+### Scene 1.3: What are we making?
 - **Speech bubble:** Digital storytelling combines a narrative with digital media. In Scratch, planning the story also gives us a reason to sequence, program, test and debug. You’ll learn the workflow and plan how to use it with students.
 - **Asset:** Storyboard to Scratch (Day 2 slides 35)
 - **Action:** Play source-stage timeline: story.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 17.1 seconds; recorded voice 16.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
-### Scene 1.3: Our production requirements
+### Scene 1.4: Our production requirements
 - **Speech bubble:** A student project needs at least two sprites, dialogue, motion, a relevant backdrop, events, and costume changes with loops. We’ll examine these techniques as we work.
 - **Asset:** Six Scratch project requirements (Adapted from original PD · Day 1 · Slide 15)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 9 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 13.1 seconds; recorded voice 12.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (choice):** Which project demonstrates both storytelling and computing?
 - A colorful backdrop with no program — A backdrop alone does not show programming or a story.
@@ -56,13 +62,13 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** A fish lives in a bowl marked “No Fishing.” The hungry cat wants to catch it. The story ends with the cat eating the fish and the family sending the cat out.
 - **Asset:** Start with a written narrative (Day 1 slides 14, 28, 29)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 15.2 seconds; recorded voice 14.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 2.2: Find the moment we can animate
 - **Speech bubble:** Instead of retelling the whole narrative, we’ll animate the ending. It has a clear setting, characters, actions and dialogue. That makes it manageable for a beginning programmer.
 - **Asset:** Storyboard to Scratch (Day 2 slides 35)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 9 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 13.0 seconds; recorded voice 12.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (choice):** Which excerpt makes the most manageable Scratch project?
 - Retell the entire story, including every earlier event — A whole narrative adds unnecessary complexity. Start with one meaningful moment.
@@ -80,19 +86,19 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** Here is the PD’s handwritten storyboard. Breaking the ending into smaller shots is decomposition. Each shot describes what the audience should see, and what the program must do.
 - **Asset:** Paper storyboard (Day 1 slides 31, 32, 33, 36, 37, 38, 41, 42)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 9 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 13.1 seconds; recorded voice 12.5 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 3.2: Five shots, one narrative
 - **Speech bubble:** First the fish is in the bowl. Next Cat speaks. Then the fish disappears. A family member enters and tells Cat to go away. Finally Cat leaves.
 - **Asset:** Storyboard to Scratch (Day 2 slides 35)
 - **Action:** Play source-stage timeline: story.
-- **Demo duration:** 12 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 12.8 seconds; recorded voice 12.2 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 3.3: Plan before coding
 - **Speech bubble:** Notice that each shot needs a decision: which sprite, where it starts, what it says or does, and when the costume or backdrop changes. Those decisions become code.
 - **Asset:** Event → position → dialogue (Day 1 slides 37)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 9 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 13.1 seconds; recorded voice 12.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (sequence):** Arrange the five original storyboard shots in order.
 - Evidence: five correctly ordered original shots.
@@ -113,31 +119,31 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** The stage shows the story. The sprite list holds its characters and objects. The block palette supplies instructions, and the code area is where we assemble each sprite’s program.
 - **Asset:** Scratch editor (Day 1 slides 35)
 - **Action:** Play source-stage timeline: opening.
-- **Demo duration:** 12 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 14.0 seconds; recorded voice 13.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 4.2: Meet the original sprite cast
 - **Speech bubble:** Cat is our main character. Fishbowl is a sprite with two costumes, and Elf represents the family member. We choose and position sprites based on the five storyboard shots.
 - **Asset:** Original Scratch sprite cast (Day 1 slides 38, 41)
 - **Action:** Play source-stage timeline: opening.
-- **Demo duration:** 8 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 14.1 seconds; recorded voice 13.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 4.3: Start the cat’s first shot
 - **Speech bubble:** The green flag starts the script. Go to x and y places Cat at its starting position. The purple say block displays the hungry line for two seconds. Watch the stage as those instructions run.
 - **Asset:** Event → position → dialogue (Day 1 slides 37)
 - **Action:** Play source-stage timeline: hungry.
-- **Demo duration:** 11 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 16.0 seconds; recorded voice 15.5 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 4.4: Change the fishbowl’s appearance
 - **Speech bubble:** The fishbowl has a full costume and an empty costume. Switching costume makes the fish disappear without replacing the whole sprite. Let’s connect the right block to that change.
 - **Asset:** Fishbowl costume-change script (Day 1 slides 38)
 - **Action:** Play source-stage timeline: eat.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 14.0 seconds; recorded voice 13.5 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 4.5: Use repetition when it serves the story
 - **Speech bubble:** Repeat runs the blocks inside it several times. In this separate PD example, the repeat loop makes the sprite glide, change color and play a sound ten times. Costume changes can also be repeated to animate a walk. This is distinct from the bowl’s single costume switch.
 - **Asset:** A repeat stack (Day 1 slides 35)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 11 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 21.1 seconds; recorded voice 20.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (lab):** Build the start of Cat’s script: which instruction begins the sequence?
 - When green flag clicked **(correct)** — Correct. The event launches the following position and dialogue instructions.
@@ -167,25 +173,25 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** Watch the bowl carefully. If the first take ends with its empty costume, the next take may start empty. The original PD asks us to restore the full costume when the green flag is clicked.
 - **Asset:** Check the story again (Day 1 slides 39)
 - **Action:** Play source-stage timeline: bugReset.
-- **Demo duration:** 11 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 16.1 seconds; recorded voice 15.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 5.2: Now check the timing
 - **Speech bubble:** Two scripts run at the same time. The bowl must wait until Cat finishes the hungry line, and Cat must wait until the bowl changes before saying the fish was delicious.
 - **Asset:** Inspect the original script (Day 1 slides 40)
 - **Action:** Play source-stage timeline: bugTiming.
-- **Demo duration:** 11 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 15.0 seconds; recorded voice 14.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 5.3: Complete the last two shots
 - **Speech bubble:** The family member waits, glides into position, and tells Cat to go outside. Cat must wait for that line, then glide out. Let’s repair the earlier bugs and check the complete five-shot sequence.
 - **Asset:** Time actions and dialogue (Day 1 slides 41)
 - **Action:** Play source-stage timeline: ending.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 15.0 seconds; recorded voice 14.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 5.4: Cat’s exit script
 - **Speech bubble:** Look at the actual code shown on Day 1. Cat waits for the family member, glides offstage, then hides. The wait and glide make the timing and final action match the last storyboard shot.
 - **Asset:** Cat’s complete exit script (Day 1 slides 42)
 - **Action:** Play source-stage timeline: ending.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 16.0 seconds; recorded voice 15.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (lab):** Bug 1a: Run both takes. How can we guarantee the fishbowl starts full?
 - Move the cat to a new backdrop — This does not reset the bowl’s starting costume.
@@ -219,13 +225,13 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** The original storyboard ends when Cat leaves the room. Suppose we want a new scene outside, where the family member follows. A new setting would help the audience understand that change.
 - **Asset:** Switch backdrops (Day 3 slides 25)
 - **Action:** Play source-stage timeline: ending.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 15.2 seconds; recorded voice 14.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 6.2: See the original extension example
 - **Speech bubble:** The Day 3 deck shows the same family-member sprite in an outdoor setting. This is an optional extension, not part of the original five-shot ending. Other options include animation costumes, sound and language support.
 - **Asset:** Changing the setting (Day 3 slides 25)
 - **Action:** Play source-stage timeline: outdoor.
-- **Demo duration:** 11 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 16.0 seconds; recorded voice 15.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (lab):** The next scene takes place outdoors. Which extension communicates the location change directly?
 - Repeat an unrelated sound — A sound can support a scene, but does not clearly establish the new location.
@@ -244,19 +250,19 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** Compare the finished scene with the five-shot plan. Did the program communicate the original small moment? Are the actions in the right order?
 - **Asset:** A finished Scratch story (Day 1 slides 14, 30)
 - **Action:** Play source-stage timeline: story.
-- **Demo duration:** 14 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 14.0 seconds; recorded voice 11.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 7.2: Look for evidence, not polish
 - **Speech bubble:** The original rubric looks at programming and Scratch script, creativity, instructions, and process or planning. We can also add content criteria. A beautiful animation alone does not show that students understood a story.
 - **Asset:** Scratch story rubric (Day 3 slides 43)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 11 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 15.1 seconds; recorded voice 14.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 7.3: Connect reading and computing
 - **Speech bubble:** For example, the PD uses Grade 3 reading standard 3R3. Students can explain a character’s motivation using text evidence, then program the action to match their storyboard. Sharing lets learners demonstrate and explain their decisions.
 - **Asset:** Share the Scratch project (Day 2 slides 45)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 16.3 seconds; recorded voice 15.7 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (choice):** Which evidence best assesses both reading and computing?
 - The animation has many colorful sprites — Appearance alone does not show either learning goal.
@@ -279,19 +285,19 @@ The module teaches guided analysis, planning, code reasoning and debugging using
 - **Speech bubble:** Start from a classroom learning goal. Choose a manageable narrative moment, identify the computing concept, and decide what student work will show evidence of both.
 - **Asset:** Paper storyboard (Day 1 slides 31, 32, 33, 36, 37, 38, 41, 42)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 12.0 seconds; recorded voice 11.4 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 8.2: Keep the goal, vary the support
 - **Speech bubble:** Offer a visual planning sheet, model the first block, support partner programming, or provide multilingual dialogue tools where appropriate. The goal stays the same while students have different ways to reach it.
 - **Asset:** Scratch in another language (Day 3 slides 31)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 10 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 15.1 seconds; recorded voice 14.5 seconds. Read-aloud starts automatically; learner advances when ready.
 
 ### Scene 8.3: Your next production
 - **Speech bubble:** Complete a short classroom plan. When you’re ready, use the optional companion production task to storyboard, code, test, share and extend your own Scratch story.
 - **Asset:** Scratch story rubric (Day 3 slides 43)
 - **Action:** Guide and monitor display the source reference.
-- **Demo duration:** 9 seconds. Learner advances the speech bubble when ready.
+- **Demo duration:** 12.1 seconds; recorded voice 11.6 seconds. Read-aloud starts automatically; learner advances when ready.
 
 **Checkpoint 1 (plan):** Create your classroom transfer plan
 - Evidence: grade, content topic, learning objective, assessment evidence, learner supports; downloadable plan.

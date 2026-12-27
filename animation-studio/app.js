@@ -5,7 +5,10 @@ const key="codebronx_studio_rail_v2",fresh=()=>({i:0,done:{},completed:{},answer
 let st=fresh();
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&Number.isInteger(a.i)&&a.i>=0&&a.i<S.length&&a.done&&a.completed&&a.taskIndex&&a.plan)st={...fresh(),...a,plan:{...fresh().plan,...a.plan}}}catch{}
 let phase="intro",beat=0,ti=0,token=0,sceneStart=0,sceneDuration=0,paused=false,pauseStart=0,travelTimer=0,raf=0,labTimer=0,labRunning=false,observed=false,selected=null,locked=false,labReady=false,referenceList=[],referenceIndex=0,visualKey="",resumeScene=false,sceneTrack="",readActive=false,started=false;
-let reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,soundOn=true;
+let reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,soundOn=true,readOn=true;
+let restartVoiceOnResume=false,activeVoice=null,voiceEpoch=0,voiceFrame=0,speakingLine=null;
+const voiceAudio=$("guideAudio");voiceAudio.preload="auto";voiceAudio.volume=.96;
+function voiceUI(){const b=$("narrate");b.textContent=readOn?"Read aloud: on":"Read aloud: off";b.setAttribute("aria-pressed",String(readOn));$("voiceStatus").textContent=paused?"Narration paused":readActive?"Guide speaking":readOn?"Narration ready":"Narration muted"}
 const roomAudio=new Audio("assets/studio-ambience.mp3");roomAudio.loop=true;roomAudio.volume=.13;
 const imgCache=new Map();
 function preload(id){if(imgCache.has(id))return imgCache.get(id);const a=V.assets[id];if(!a)return null;let im=new Image();im.decoding="async";im.src=a.file;imgCache.set(id,im);return im}
@@ -27,16 +30,20 @@ function sound(){let b=$("sound");b.textContent=soundOn?"Sound: on":"Sound: off"
 $("sound").onclick=()=>{soundOn=!soundOn;sound()};
 function setMotion(){let b=$("motion");b.textContent=reduced?"Motion: off":"Motion: on";b.setAttribute("aria-pressed",String(reduced));window.studioWorld?.setReduced(reduced)}
 $("motion").onclick=()=>{reduced=!reduced;setMotion()};setMotion();
-function stopVoice(){if("speechSynthesis" in window)window.speechSynthesis.cancel();readActive=false;$("narrate").textContent="Read aloud";$("narrate").setAttribute("aria-pressed","false");roomAudio.volume=.13;window.studioWorld?.setVoicing(false);window.studioWorld?.setMouth(0)}
-$("narrate").onclick=()=>{
- if(readActive){stopVoice();return}
- if(!("speechSynthesis" in window))return;
- let line=new SpeechSynthesisUtterance($("sceneText").textContent);line.lang="en-US";line.rate=.93;readActive=true;$("narrate").textContent="Stop reading";$("narrate").setAttribute("aria-pressed","true");
- line.onstart=()=>{roomAudio.volume=.04;window.studioWorld?.setVoicing(true);window.studioWorld?.setMouth(.65)};
- line.onend=line.onerror=()=>{readActive=false;$("narrate").textContent="Read aloud";$("narrate").setAttribute("aria-pressed","false");roomAudio.volume=.13;window.studioWorld?.setVoicing(false);window.studioWorld?.setMouth(0)};
- window.speechSynthesis.speak(line);
-};
-if(!("speechSynthesis" in window))$("narrate").hidden=true;
+function voiceMouth(value){window.studioWorld?.setVoicing(value);window.studioWorld?.setMouth(value ? .65 : 0);roomAudio.volume=value ? .035 : .13}
+function stopVoice(){voiceEpoch++;cancelAnimationFrame(voiceFrame);voiceAudio.pause();voiceAudio.onended=voiceAudio.onerror=voiceAudio.onplaying=null;voiceAudio.removeAttribute("src");voiceAudio.load();if("speechSynthesis" in window)window.speechSynthesis.cancel();activeVoice=null;speakingLine=null;readActive=false;voiceMouth(false);voiceUI()}
+function voiceEnded(own){if(own!==voiceEpoch)return;readActive=false;cancelAnimationFrame(voiceFrame);voiceMouth(false);voiceUI()}
+function deviceRead(text,own){if(own!==voiceEpoch||!readOn||paused)return;if(!("speechSynthesis" in window)){voiceEnded(own);$("voiceStatus").textContent="Audio unavailable — read the speech bubble";return}let line=new SpeechSynthesisUtterance(text);speakingLine=line;line.lang="en-US";line.rate=.94;
+ const voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en"));const names=[/Daniel|Alex|Google US English|Aaron/i,/Samantha|Karen|Google UK English Female/i,/Moira|Tessa|Samantha/i,/Alex|Google UK English Male|Daniel/i,/Victoria|Samantha|Karen/i,/Fred|Daniel|Alex/i,/Tessa|Karen|Samantha/i,/Daniel|Alex|Google US English|Aaron/i];
+ line.voice=voices.find(v=>names[st.i].test(v.name))||voices[st.i%Math.max(voices.length,1)]||null;line.onstart=()=>{if(own!==voiceEpoch)return;readActive=true;voiceMouth(true);voiceUI()};line.onend=()=>voiceEnded(own);line.onerror=()=>{if(own!==voiceEpoch)return;voiceEnded(own);$("voiceStatus").textContent="Tap read aloud off/on to retry audio"};speechSynthesis.speak(line)
+}
+function startVoice(b){stopVoice();if(!readOn||paused)return;const own=voiceEpoch;activeVoice=window.studioNarration?.[st.i]?.[beat]||null;readActive=true;voiceUI();
+ if(!activeVoice){deviceRead(b.text,own);return}
+ const info=activeVoice;voiceAudio.src=info.audio;voiceAudio.onplaying=()=>{if(own!==voiceEpoch)return;voiceMouth(true);voiceUI();const lips=()=>{if(own!==voiceEpoch||voiceAudio.paused||voiceAudio.ended)return;const level=info.envelope?.[Math.floor(voiceAudio.currentTime*20)]??.6;window.studioWorld?.setMouth(level);voiceFrame=requestAnimationFrame(lips)};cancelAnimationFrame(voiceFrame);lips()};voiceAudio.onended=()=>voiceEnded(own);voiceAudio.onerror=()=>{if(own!==voiceEpoch)return;activeVoice=null;deviceRead(b.text,own)};
+ voiceAudio.play().catch(()=>{if(own!==voiceEpoch)return;activeVoice=null;deviceRead(b.text,own)})
+}
+$("narrate").onclick=()=>{readOn=!readOn;restartVoiceOnResume=readOn&&paused;if(!readOn)stopVoice();else if(phase==="scene"&&!paused&&sceneStart)startVoice(station().beats[beat]);voiceUI()};
+voiceUI();
 function refLabel(a){return a.sourceLabel||("Original PD · Day "+a.day+" · Slide"+(a.slides.length>1?"s ":" ")+a.slides.join(", "))}
 function setVisual(id){
  if(!V.assets[id])return;visualKey=id;const a=V.assets[id],im=preload(id);$("visualTitle").textContent=a.title;$("visualSource").textContent=refLabel(a);$("visualImage").src=a.file;$("visualImage").alt=a.title+" — "+a.description;$("visualReference").hidden=false;window.studioWorld?.setReference(st.i,im,a.title,refLabel(a))
@@ -44,42 +51,42 @@ function setVisual(id){
 function hideVisual(){visualKey="";$("visualReference").hidden=true;window.studioWorld?.clearReference()}
 function allRefs(){return [...new Set([...station().beats.map(b=>b.ref),...station().tasks.flatMap(t=>[t.image,...(t.optionRefs||[])]),...(V.supplement[st.i]||[])].filter(id=>V.assets[id]))]}
 function renderRef(){let a=V.assets[referenceList[referenceIndex]];if(!a)return;$("referenceDialogTitle").textContent=a.title;$("referenceDialogSource").textContent=refLabel(a);$("referenceDialogImage").src=a.file;$("referenceDialogImage").alt=a.title+" — "+a.description;$("referenceDescription").textContent=a.description;$("referenceCount").textContent=(referenceIndex+1)+" of "+referenceList.length;$("referencePrev").disabled=referenceIndex===0;$("referenceNext").disabled=referenceIndex===referenceList.length-1}
-function openRefs(){referenceList=allRefs();if(!referenceList.length)return;referenceIndex=Math.max(0,referenceList.indexOf(visualKey));resumeScene=phase==="scene"&&!paused&&sceneStart>0&&performance.now()-sceneStart<sceneDuration;if(resumeScene)togglePause();renderRef();$("visualDialog").showModal()}
+function openRefs(){referenceList=allRefs();if(!referenceList.length)return;referenceIndex=Math.max(0,referenceList.indexOf(visualKey));resumeScene=phase==="scene"&&!paused&&sceneStart>0&&(performance.now()-sceneStart<sceneDuration||readActive);if(resumeScene)togglePause();renderRef();$("visualDialog").showModal()}
 $("inspectVisual").onclick=$("visualPicture").onclick=$("checkpointReferences").onclick=openRefs;
 $("referenceClose").onclick=()=>$("visualDialog").close();$("referencePrev").onclick=()=>{referenceIndex--;renderRef()};$("referenceNext").onclick=()=>{referenceIndex++;renderRef()};$("visualDialog").addEventListener("close",()=>{if(resumeScene&&phase==="scene"&&paused)togglePause();resumeScene=false});
 function closeJournal(){if($("journal").open)$("journal").close()}
-$("journalButton").onclick=()=>{if($("journal").open)return;resumeJournal=phase==="scene"&&!paused&&sceneStart>0&&performance.now()-sceneStart<sceneDuration;if(resumeJournal)togglePause();$("journal").showModal();$("journalButton").setAttribute("aria-expanded","true")};
+$("journalButton").onclick=()=>{if($("journal").open)return;resumeJournal=phase==="scene"&&!paused&&sceneStart>0&&(performance.now()-sceneStart<sceneDuration||readActive);if(resumeJournal)togglePause();$("journal").showModal();$("journalButton").setAttribute("aria-expanded","true")};
 let resumeJournal=false;$("journalClose").onclick=closeJournal;$("journal").addEventListener("close",()=>{$("journalButton").setAttribute("aria-expanded","false");if(resumeJournal&&phase==="scene"&&paused)togglePause();resumeJournal=false});
 function cancel(){token++;clearTimeout(travelTimer);clearTimeout(labTimer);cancelAnimationFrame(raf);labRunning=false;sceneStart=0;paused=false;stopVoice();hideVisual();window.studioWorld?.setPaused(false);window.studioWorld?.stopScene()}
 function go(i){if(i<0||i>maxStation()||i>=S.length)return;resumeJournal=false;closeJournal();st.i=i;st.taskIndex[i]=st.done[i]?0:st.taskIndex[i]||0;save();startStation()}
 function caption(title,text,role,count){$("sceneTitle").textContent=title;$("sceneText").textContent=text;$("role").textContent=role;$("dialogueCount").textContent=count}
 function startStation(){
  cancel();setPhase("scene");header();started=true;sound();beat=0;const own=token;
- caption("Moving through the studio",station().room,"STUDIO ROUTE","IN TRANSIT");$("pauseScene").hidden=true;$("narrate").disabled=true;$("dialogueNext").disabled=true;$("sceneProgress").style.width="0";
+ caption("Moving through the studio",station().room,"STUDIO ROUTE","IN TRANSIT");$("pauseScene").hidden=true;$("narrate").disabled=true;$("voiceStatus").textContent="";$("dialogueNext").disabled=true;$("sceneProgress").style.width="0";
  const d=window.studioWorld?.go(st.i,false)||0;travelTimer=setTimeout(()=>{if(own===token)playBeat(0)},Math.max(250,d+100));
 }
 function playBeat(index){
- cancelAnimationFrame(raf);stopVoice();paused=false;window.studioWorld?.setPaused(false);beat=index;let b=station().beats[beat];if(!b){openWork();return}
+ cancelAnimationFrame(raf);stopVoice();paused=false;window.studioWorld?.setPaused(false);beat=index;restartVoiceOnResume=false;let b=station().beats[beat];if(!b){openWork();return}
  caption(b.title,b.text,station().guide+" · "+station().role,(beat+1)+" / "+station().beats.length);
- setVisual(b.ref);sceneTrack=b.track||"";sceneDuration=b.seconds*1000;sceneStart=performance.now();
- $("pauseScene").hidden=false;$("pauseScene").textContent="Pause demo";$("narrate").disabled=false;$("dialogueNext").disabled=false;$("dialogueNext").textContent=beat===station().beats.length-1?"Go to checkpoint":"Next scene";
+ if(b.ref)setVisual(b.ref);else hideVisual();sceneTrack=b.track||"";const clip=window.studioNarration?.[st.i]?.[beat];sceneDuration=Math.max(b.seconds,clip?.duration?clip.duration+.55:b.text.split(/\s+/).length/2.4+1)*1000;sceneStart=performance.now();
+ $("pauseScene").hidden=false;$("pauseScene").textContent="Pause scene";$("narrate").disabled=false;$("dialogueNext").disabled=false;$("dialogueNext").textContent=beat===station().beats.length-1?"Go to checkpoint":"Next scene";
  $("sceneProgress").style.transition="none";$("sceneProgress").style.width="0";
- window.studioWorld?.playBeat(st.i,beat,sceneDuration,sceneTrack);tickScene();
+ window.studioWorld?.playBeat(st.i,beat,sceneDuration,sceneTrack);startVoice(b);tickScene();
 }
 function tickScene(){
  if(phase!=="scene"||!sceneStart||paused)return;
  let q=Math.min(1,(performance.now()-sceneStart)/sceneDuration);$("sceneProgress").style.width=q*100+"%";
- if(q<1)raf=requestAnimationFrame(tickScene);else{$("pauseScene").textContent="Replay demo";window.studioWorld?.finishBeat?.()}
+ if(q<1||readActive)raf=requestAnimationFrame(tickScene);else{$("pauseScene").textContent="Replay scene";window.studioWorld?.finishBeat?.()}
 }
 function togglePause(){
  if(phase!=="scene"||!sceneStart)return;
- if(!paused&&performance.now()-sceneStart>=sceneDuration){playBeat(beat);return}
- if(!paused){paused=true;pauseStart=performance.now();cancelAnimationFrame(raf);stopVoice();window.studioWorld?.setPaused(true);$("pauseScene").textContent="Resume demo"}else{paused=false;sceneStart+=performance.now()-pauseStart;window.studioWorld?.setPaused(false);$("pauseScene").textContent="Pause demo";tickScene()}
+ if(!paused&&performance.now()-sceneStart>=sceneDuration&&!readActive){playBeat(beat);return}
+ if(!paused){paused=true;pauseStart=performance.now();cancelAnimationFrame(raf);voiceAudio.pause();cancelAnimationFrame(voiceFrame);if(speakingLine&&"speechSynthesis" in window)speechSynthesis.pause();voiceMouth(false);voiceUI();window.studioWorld?.setPaused(true);$("pauseScene").textContent="Resume scene"}else{paused=false;sceneStart+=performance.now()-pauseStart;window.studioWorld?.setPaused(false);$("pauseScene").textContent="Pause scene";if(readOn&&restartVoiceOnResume){restartVoiceOnResume=false;startVoice(station().beats[beat])}else if(readOn&&readActive){if(activeVoice){voiceAudio.play().catch(()=>startVoice(station().beats[beat]))}else if(speakingLine&&"speechSynthesis" in window){speechSynthesis.resume();voiceMouth(true)}}voiceUI();tickScene()}
 }
 $("pauseScene").onclick=togglePause;
 $("dialogueNext").onclick=()=>{if(phase!=="scene")return;if(beat<station().beats.length-1)playBeat(beat+1);else openWork()};
 function openWork(){
- cancel();const own=token;caption("Production checkpoint","Use what you just saw to make a production decision.","STUDIO ROUTE","CHECKPOINT");$("pauseScene").hidden=true;$("narrate").disabled=true;$("dialogueNext").disabled=true;
+ cancel();const own=token;caption("Production checkpoint","Use what you just saw to make a production decision.","STUDIO ROUTE","CHECKPOINT");$("pauseScene").hidden=true;$("narrate").disabled=true;$("voiceStatus").textContent="";$("dialogueNext").disabled=true;
  const d=window.studioWorld?.go(st.i,true)||0;travelTimer=setTimeout(()=>{if(own!==token)return;setPhase("work");ti=st.done[st.i]?0:Math.min(station().tasks.length-1,st.taskIndex[st.i]||0);renderTask()},Math.max(100,d+50))
 }
 function primary(label,enabled,func){const b=$("primary");b.textContent=label;b.disabled=!enabled;b.onclick=func}
@@ -161,10 +168,10 @@ function renderPlan(){
  $("form").onsubmit=e=>{e.preventDefault();finishPlan()};primary("Complete the studio",validPlan(),finishPlan)
 }
 function finishPlan(){if(!validPlan())return;st.finished=true;st.completed[taskId()]=true;st.done[7]=true;save();header();renderPlan();$("sceneHint").textContent="Mission complete · download your classroom transfer plan"}
-$("start").onclick=()=>startStation();
+$("start").onclick=()=>{if(st.i===0&&!Object.keys(st.completed).length){cancel();setPhase("scene");header();started=true;sound();window.studioWorld?.go(0,false,true);playBeat(0)}else startStation()};
 $("returnBriefing").onclick=()=>startStation();
 $("hotspot").onclick=()=>{let r=$("run");if(phase==="work"&&r&&!r.disabled)r.click()};
-$("reset").onclick=()=>{if(confirm("Restart Version 2? This clears progress and the classroom plan saved on this device.")){resumeJournal=false;closeJournal();cancel();st=fresh();save();started=false;roomAudio.pause();setPhase("intro");header();$("start").textContent="Begin your mission";window.studioWorld?.go(0,false,true);if(!reduced)window.studioWorld?.introPose()}};
+$("reset").onclick=()=>{if(confirm("Restart your mission? This clears progress and the classroom plan saved on this device.")){resumeJournal=false;closeJournal();cancel();st=fresh();save();started=false;roomAudio.pause();setPhase("intro");header();$("start").textContent="Begin your mission";window.studioWorld?.go(0,false,true);if(!reduced)window.studioWorld?.introPose()}};
 let worldTimer=setTimeout(()=>{if(!window.studioWorld)$("worldStatus").textContent="3D still loading. Learning can continue in still-view mode."},12000);
 window.addEventListener("studio-world-ready",()=>{clearTimeout(worldTimer);$("worldStatus").textContent="";$("experience").dataset.world="3d";window.studioWorld.setReduced(reduced);window.studioWorld.go(st.i,phase==="work",true);if(visualKey)setVisual(visualKey);if(phase==="scene"&&sceneStart)window.studioWorld.playBeat(st.i,beat,sceneDuration,sceneTrack);if(phase==="intro"&&st.i===0&&!reduced)window.studioWorld.introPose()});
 window.addEventListener("studio-world-error",()=>{clearTimeout(worldTimer);$("worldStatus").textContent="3D unavailable on this device — still-view mode";$("motion").hidden=true});

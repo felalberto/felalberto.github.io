@@ -12,6 +12,7 @@ window.studioCurriculum = {
   stations: [
     {nav:"Reception",room:"Production reception",role:"Studio director",guide:"Mateo",goal:"Discover digital storytelling",source:"Day 1 · slides 6–15",
       beats:[
+        {title:"Welcome — your learning objectives",text:"Welcome to CodeBronx Animation Studio! I’m Mateo, your studio director. By the end of this session, you will be able to explain the benefits of digital storytelling, sequence a storyboard for a story moment, use Scratch blocks to plan, test and debug an animation, and design a classroom activity that connects storytelling with computing. We’ll practice together as we visit each department.",ref:null,track:"opening",seconds:35},
         {title:"Welcome to the production team!",text:"Take a look at our finished Cat and Fish project. Notice how the characters, backdrop, dialogue and actions work together to tell a story.",ref:"finished-story",track:"story",seconds:14},
         {title:"What are we making?",text:"Digital storytelling combines a narrative with digital media. In Scratch, planning the story also gives us a reason to sequence, program, test and debug. You’ll learn the workflow and plan how to use it with students.",ref:"storyboard-to-stage",track:"story",seconds:10},
         {title:"Our production requirements",text:"A student project needs at least two sprites, dialogue, motion, a relevant backdrop, events, and costume changes with loops. We’ll examine these techniques as we work.",ref:"project-criteria",seconds:9}

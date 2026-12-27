@@ -48,7 +48,7 @@ export function buildActor(parent,id,x,z,angle=0){
  }
  ell(head,skin,0,-.025,.169,.029,.045,.033);
  const mouth=ell(head,lip,0,-.098,.174,.051,.015,.011);
- const smile=ell(head,white,0,-.097,.180,.033,.005,.006); 
+ const smile=ell(head,white,0,-.097,.180,.033,.005,.006);
  // Hair is actual sculpted geometry rather than a billboard.
  ell(head,hair,0,.13,-.054,.197,.165,.166);
  if(a.style==='curls'){for(let j=0;j<16;j++){let t=j*Math.PI*2/16;let c=ell(head,hair,.153*Math.cos(t),.14+.06*Math.sin(t*2),-.057+.11*Math.sin(t),.082,.085,.084);c.rotation.z=t}for(let side of [-1,1])for(let j=0;j<4;j++)ell(head,hair,side*.156,.07-j*.072,-.065,.084,.083,.088)}
@@ -68,8 +68,8 @@ export function buildActor(parent,id,x,z,angle=0){
  // Small independent motions on idle, and expressive gesture during a scripted scene.
  return {root,body,head,mouth,smile,arms,name:a.name,role:a.role,
  update(t,active,beat=0,speaking=false,q=0,mouthLevel=0){
-   const f=active?1:0, walk=active&&beat===0&&q<.19, k=walk?Math.min(1,q/.19):1, ease=k*k*(3-2*k), stride=walk?Math.sin(t*11)*.31:0;
-   root.position.x=x-(1-ease)*.68;root.position.z=z+(1-ease)*.36;root.rotation.y=angle+(walk?.85*(1-ease):active&&beat===1?.37:0); 
+   const f=active?1:0, walk=false, k=walk?Math.min(1,q/.19):1, ease=k*k*(3-2*k), stride=walk?Math.sin(t*11)*.31:0;
+   root.position.x=x-(1-ease)*.68;root.position.z=z+(1-ease)*.36;root.rotation.y=angle+(walk?.85*(1-ease):active&&beat===1?.12:0);
    const breathe=Math.sin(t*1.9+id)*.007+(walk?.021*Math.abs(Math.sin(t*11)):0);body.position.y=.97+breathe;head.position.y=1.65+breathe;
    for(const {leg,side} of legs)leg.rotation.x=side*stride;
 

@@ -209,3 +209,27 @@
 }
 @media(max-height:640px) and (orientation:landscape){.visual-reference{top:58px;width:37vw;right:10px;max-height:calc(100dvh - 93px)}.visual-picture img{max-height:calc(100dvh - 155px)}.dialogue{left:10px;transform:none;width:56vw;bottom:17px}.dialogue p{font-size:15px}.dialogue h1{font-size:18px}.lab-layout{grid-template-columns:minmax(180px,1fr) minmax(240px,1.2fr)}.lab-stage{max-height:190px}}
 @media(min-width:1000px){.experience[data-station="6"] .visual-reference{left:23px;right:auto;top:175px;width:min(310px,25vw)}.experience[data-station="6"] .visual-picture img{max-height:210px}}
+
+/* Guided conversation — the source reference and transcript leave the speaker's face and gestures clear. */
+.voice-controls{display:flex;align-items:center;gap:9px;min-width:0}
+#voiceStatus{font-size:12px;color:#bad6e3;line-height:1.2}
+#narrate[aria-pressed=true]{border-color:#78d7df;color:#d9f9fa;background:#133d50}
+.experience[data-phase=scene] .dialogue{max-height:46dvh;overflow:auto;}
+.experience[data-phase=scene] .dialogue::before{display:none}
+.experience[data-phase=scene] .visual-reference{max-height:calc(100dvh - 310px)}
+@media(max-width:720px){
+ .experience[data-phase=scene] .visual-reference{width:43vw;top:150px;right:8px;max-height:calc(100dvh - 370px)}
+ .experience[data-phase=scene] .visual-picture img{max-height:min(165px,calc(100dvh - 420px))}
+ .experience[data-phase=scene] .visual-reference-head{font-size:11px;flex-wrap:wrap;gap:4px}
+ .experience[data-phase=scene] .visual-reference-head button{margin-left:auto}
+ .experience[data-phase=scene] .dialogue{max-height:48dvh}
+ .voice-controls{gap:4px}#voiceStatus{display:none}
+}
+@media(max-height:640px) and (orientation:landscape){
+ .experience[data-phase=scene] .visual-reference{top:65px;width:34vw;max-height:calc(100dvh - 95px)}
+ .experience[data-phase=scene] .visual-picture img{max-height:calc(100dvh - 156px)}
+ .experience[data-phase=scene] .dialogue{max-height:52dvh;overflow:auto}
+ #voiceStatus{display:none}
+}
+
+@media(min-width:1000px){.experience[data-station="7"] .visual-reference{left:23px;right:auto;top:175px;width:min(310px,25vw)}}
