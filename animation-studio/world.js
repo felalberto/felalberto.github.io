@@ -66,7 +66,7 @@ function desk(p,w=2.7,d=.94){box(p,0,.81,0,w,.095,d,oakLight);box(p,0,.71,0,w-.1
 function mug(p,x,z){cyl(p,x,.92,z,.07,.18,cream);cyl(p,x,1.015,z,.056,.015,mat('#58422f'));let handle=new T.Mesh(new T.TorusGeometry(.052,.014,8,14),cream);handle.position.set(x+.08,.92,z);p.add(handle)}
 const keyboard=texture(512,160,(c,w,h)=>{c.fillStyle='#25313b';c.fillRect(0,0,w,h);for(let y=0;y<5;y++)for(let x=0;x<14;x++){c.fillStyle='#657682';c.fillRect(11+x*35,8+y*28,29,22);c.fillStyle='#21313c';c.fillRect(12+x*35,9+y*28,27,18)}c.fillStyle='#71808e';c.fillRect(166,124,170,24)});
 function accessories(p){box(p,0,.875,.25,.62,.025,.24,black);let k=panel(p,0,.89,.25,.60,.235,colorTex(keyboard.t,0));k.rotation.x=-Math.PI/2;ball(p,.48,.894,.25,.065,.032,.095,black);mug(p,-.96,.23);for(let i=0;i<3;i++){let b=box(p,-.62+i*.021,.873+i*.015,-.035,.32,.012,.23,paper);b.rotation.y=.1+i*.12}}
-function textScreen(title,sub,kind='generic'){return texture(1024,576,(c,w,h)=>{c.fillStyle='#102638';c.fillRect(0,0,w,h);c.fillStyle='#1c3e52';c.fillRect(0,0,w,89);c.fillStyle='#f0bd72';c.font='bold 30px sans-serif';c.fillText(title.toUpperCase(),42,56);c.fillStyle='#b4cbd8';c.font='23px sans-serif';c.fillText(sub,42,131);if(kind==='story'){c.fillStyle='#eedfc0';c.fillRect(66,172,892,350);c.fillStyle='#485055';c.font='bold 27px sans-serif';c.fillText('THE NEIGHBORHOOD GARDEN',102,225);c.font='26px sans-serif';['Ana notices a dry flower.','She asks Jordan for water.','They care for the flower together.'].forEach((s,i)=>c.fillText(s,102,286+62*i));}else{c.fillStyle='#17374a';c.fillRect(44,177,940,320);for(let i=0;i<4;i++){c.fillStyle=['#71bba7','#f6ca80','#a4bde9','#d796ad'][i];c.fillRect(82,211+i*63,185+i*74,35);c.fillStyle='#9bb9c8';c.fillRect(390,219+i*63,445-i*47,17)}c.fillStyle='#90b5c2';c.font='22px sans-serif';c.fillText('PRODUCTION WORKSPACE',42,548)}})}
+function textScreen(title,sub,kind='generic'){return texture(1024,576,(c,w,h)=>{c.fillStyle='#102638';c.fillRect(0,0,w,h);c.fillStyle='#1c3e52';c.fillRect(0,0,w,89);c.fillStyle='#f0bd72';c.font='bold 30px sans-serif';c.fillText(title.toUpperCase(),42,56);c.fillStyle='#b4cbd8';c.font='23px sans-serif';c.fillText(sub,42,131);if(kind==='story'){c.fillStyle='#eedfc0';c.fillRect(66,172,892,350);c.fillStyle='#485055';c.font='bold 27px sans-serif';c.fillText('THE CAT AND FISH',102,225);c.font='26px sans-serif';['A fish lives in a bowl.','Cat is hungry and eats the fish.','The family sends Cat outside.'].forEach((s,i)=>c.fillText(s,102,286+62*i));}else{c.fillStyle='#17374a';c.fillRect(44,177,940,320);for(let i=0;i<4;i++){c.fillStyle=['#71bba7','#f6ca80','#a4bde9','#d796ad'][i];c.fillRect(82,211+i*63,185+i*74,35);c.fillStyle='#9bb9c8';c.fillRect(390,219+i*63,445-i*47,17)}c.fillStyle='#90b5c2';c.font='22px sans-serif';c.fillText('PRODUCTION WORKSPACE',42,548)}})}
 function monitor(p,x,z,w,h,tex,angle=0){let q=new T.Group();q.position.set(x,0,z);q.rotation.y=angle;p.add(q);box(q,0,1.5,0,w+.095,h+.095,.095,black);panel(q,0,1.5,.051,w,h,colorTex(tex,.55));box(q,0,1.07,-.015,.085,.45,.095,steel);box(q,0,.9,.005,.35,.039,.22,black);return q}
 function plaque(p,txt,x,y,z,w=2.2,h=.36){const t=texture(768,128,(c)=>{c.fillStyle='#183242';c.fillRect(0,0,768,128);c.fillStyle='#d5a86b';c.fillRect(0,0,11,128);c.font='bold 42px sans-serif';c.fillStyle='#f2eadc';c.fillText(txt,31,81)});box(p,x,y,z,w,h,.045,black);panel(p,x,y,z+.027,w-.025,h-.025,colorTex(t.t,.18));if(y<3.15){let top=y+h/2,span=4.42-top;for(let side of [-1,1])box(p,x+side*w*.38,top+span/2,z,.026,span,.026,black)}}
 function lowCabinet(p,x,z,w=1.4,h=.85){box(p,x,h/2,z,w,h,.55,oak);for(let i=0;i<3;i++){box(p,x,h*(i+.5)/3,z+.281,w-.06,h/3-.018,.035,oakLight);box(p,x,h*(i+.5)/3,z+.31,.26,.026,.05,black)}}
@@ -79,32 +79,30 @@ plant(group,3.3,10.0,1.7);plant(group,-3.5,10.2,1.4);
 rug(-8.9,6.1,3.8,4.0,'#6c5946');const story=cluster(-9.15,6.1,Math.PI/2);desk(story,3.2,1.1);guideScreens[1]=textScreen('Story desk','Select a moment','story');monitor(story,-.56,-.28,1.18,.69,guideScreens[1].t);referenceScreens[1]=textScreen('Narrative lab','Setting • action • dialogue');monitor(story,.78,-.27,.89,.65,referenceScreens[1].t);accessories(story);deskSign(story,'STORY DEPARTMENT');plaque(story,'THE STORY DEPARTMENT',0,2.7,-.43,3.1,.36);chair(story,.9,1.15);lowCabinet(story,-2.08,-.13,1.3);plant(story,1.9,-.05,1.24);lamp(story,-1.25,-.32);accent(story,2.9);actor(story,1,-1.92,.46,.10);taskProp(story,1.21,.25,cyan);
 // Board with original graphic panels on a solid freestanding partition.
 const board=cluster(-10.65,.10,Math.PI/2);box(board,0,1.74,0,5.85,3.45,.20,wall);box(board,0,1.88,.135,5.45,2.30,.12,oakLight);
-const boardTex=texture(1536,640,(c,w,h)=>{c.fillStyle='#ede6d6';c.fillRect(0,0,w,h);c.fillStyle='#3c4e51';c.font='bold 40px sans-serif';c.fillText('NEIGHBORHOOD GARDEN  •  STORYBOARD',42,67);let names=['Set the scene','Notice the flower','Bring water','Water the flower'];for(let i=0;i<4;i++){let x=42+i*370,y=106; c.fillStyle='#b7d8df';c.fillRect(x,y,340,365);c.fillStyle='#90ae73';c.fillRect(x,y+267,340,98);c.fillStyle='#7c5945';c.fillRect(x+30,y+290,290,45);for(let j=0;j<2;j++){let xx=x+90+j*112,yy=y+160;c.fillStyle=j?'#996a43':'#81533c';c.beginPath();c.arc(xx,yy,33,0,Math.PI*2);c.fill();c.fillStyle=j?'#496a8c':'#ddaa54';c.fillRect(xx-22,yy+32,45,85);c.strokeStyle='#424b45';c.lineWidth=8;c.beginPath();c.moveTo(xx-10,yy+115);c.lineTo(xx-16,yy+155);c.moveTo(xx+10,yy+115);c.lineTo(xx+16,yy+155);c.stroke()}c.strokeStyle='#507e41';c.lineWidth=9;c.beginPath();c.moveTo(x+290,y+267);c.lineTo(x+290,y+230);c.stroke();c.fillStyle='#e7b83f';c.beginPath();c.arc(x+290,y+220,18,0,Math.PI*2);c.fill();if(i>=2){c.fillStyle='#617d9a';c.fillRect(x+210,y+236,35,34);if(i===3){c.strokeStyle='#4c9dbf';c.lineWidth=7;for(let k=0;k<3;k++){c.beginPath();c.moveTo(x+246,y+240+k*7);c.lineTo(x+278,y+258+k*7);c.stroke()}}}c.fillStyle='#2d3e46';c.font='bold 28px sans-serif';c.fillText((i+1)+'. '+names[i],x,y+414)}c.fillStyle='#5c746e';c.font='25px sans-serif';c.fillText('Characters  •  setting  •  action  •  dialogue',42,604)});
-panel(board,0,1.88,.205,5.28,2.14,colorTex(boardTex.t,.22));referenceScreens[2]=boardTex;plaque(board,'STORYBOARD WALL',0,3.25,.16,2.6,.32);box(board,0,.75,.28,5.0,.06,.26,oakLight);for(let i=0;i<8;i++)box(board,-1.5+i*.16,.8,.29,.1,.029,.04,[amber,steel,terra,leaf][i%4]);plant(board,2.8,.5,1.1);rug(-8.2,.1,3.4,5.3,'#4e5958');
+const boardTex=texture(1536,640,(c,w,h)=>{c.fillStyle='#ede6d6';c.fillRect(0,0,w,h);c.fillStyle='#3c4e51';c.font='bold 44px sans-serif';c.fillText('CAT AND FISH  •  FIVE-SHOT STORYBOARD',40,68);c.font='26px sans-serif';c.fillText('Original PD: Day 2, slide 35',40,602)});
+const boardImg=new Image();boardImg.src='assets/pd-visuals/storyboard-to-stage.webp';
+function paintBoard(){let c=boardTex.ctx,w=boardTex.canvas.width,h=boardTex.canvas.height;c.fillStyle='#ede6d6';c.fillRect(0,0,w,h);c.fillStyle='#293d48';c.font='bold 40px sans-serif';c.fillText('CAT AND FISH  •  FIVE SHOTS',40,57);if(boardImg.complete&&boardImg.naturalWidth)c.drawImage(boardImg,30,91,w-60,490);c.font='23px sans-serif';c.fillText('Source: Digital Storytelling Day 2 • slide 35',40,614);boardTex.t.needsUpdate=true}boardImg.onload=paintBoard;if(boardImg.complete)paintBoard();
+panel(board,0,1.88,.205,5.28,2.14,colorTex(boardTex.t,.22));/* The storyboard wall stays anchored to the original source. */plaque(board,'STORYBOARD WALL',0,3.25,.16,2.6,.32);box(board,0,.75,.28,5.0,.06,.26,oakLight);for(let i=0;i<8;i++)box(board,-1.5+i*.16,.8,.29,.1,.029,.04,[amber,steel,terra,leaf][i%4]);plant(board,2.8,.5,1.1);rug(-8.2,.1,3.4,5.3,'#4e5958');
 actor(board,2,-2.95,.75,.15);
 const boardFrames=[];
-for(let i=0;i<4;i++){let p=new T.Group();p.position.set(-1.96+i*1.27,1.80,.235);board.add(p);for(let x of [-.60,.60])box(p,x,0,0,.026,1.56,.035,cyan,false);for(let y of [-.78,.78])box(p,0,y,0,1.22,.026,.035,cyan,false);p.visible=false;boardFrames.push(p)}
+for(let i=0;i<5;i++){let p=new T.Group();p.position.set(-2.04+i*1.02,1.88,.235);board.add(p);for(let x of [-.48,.48])box(p,x,0,0,.024,1.46,.035,cyan,false);for(let y of [-.73,.73])box(p,0,y,0,.98,.026,.035,cyan,false);p.visible=false;boardFrames.push(p)}
 
 // Three actual workstations.
 const screenTextures=[];
-function drawPreview(o,kind,pos=14,flap=false,complete=false){
- let c=o.ctx,w=o.canvas.width,h=o.canvas.height;
- c.fillStyle='#122a3a';c.fillRect(0,0,w,h);c.fillStyle='#274557';c.fillRect(0,0,w,72);
- c.fillStyle='#f2c47b';c.font='bold 29px sans-serif';c.fillText(kind.toUpperCase(),30,46);
- c.fillStyle='#a9c6d2';c.font='20px sans-serif';c.fillText('GARDEN / SCENE 01',w-235,47);
- c.fillStyle='#bee2e7';c.fillRect(28,100,w-56,h-150);c.fillStyle='#9ab975';c.fillRect(28,h-160,w-56,110);
- c.fillStyle='#8b6a49';c.fillRect(28,h-77,w-56,27);for(let i=0;i<5;i++){let x=680+i*55;c.strokeStyle='#577e45';c.lineWidth=9;c.beginPath();c.moveTo(x,h-79);c.lineTo(x,h-179-(i%2)*18);c.stroke();c.fillStyle='#e5b745';c.beginPath();c.arc(x,h-183-(i%2)*18,19,0,Math.PI*2);c.fill();c.fillStyle='#7b653e';c.beginPath();c.arc(x,h-183-(i%2)*18,6,0,Math.PI*2);c.fill()}
- let bx=65+pos/100*(w-170),by=h-210; c.save();c.translate(bx,by);c.fillStyle='#497eaf';c.beginPath();c.ellipse(0,0,42,30,0,0,Math.PI*2);c.fill();c.beginPath();c.arc(33,-22,24,0,Math.PI*2);c.fill();c.fillStyle='#ece6ce';c.beginPath();c.ellipse(5,7,30,18,0,0,Math.PI*2);c.fill();c.fillStyle='#2b5987';c.save();c.rotate(flap?-.65:.30);c.beginPath();c.ellipse(-8,1,31,14,0,0,Math.PI*2);c.fill();c.restore();c.fillStyle='#d39343';c.beginPath();c.moveTo(52,-28);c.lineTo(77,-17);c.lineTo(53,-10);c.closePath();c.fill();c.fillStyle='#111c25';c.beginPath();c.arc(39,-28,4,0,Math.PI*2);c.fill();c.restore();
- if(complete){c.fillStyle='#fff7e6';c.fillRect(Math.min(w-235,bx),105,202,51);c.fillStyle='#193044';c.font='bold 25px sans-serif';c.fillText('Garden found!',Math.min(w-225,bx+10),139)}
- c.fillStyle='#afc8d4';c.font='18px sans-serif';c.fillText('PREVIEW  •  '+(flap?'COSTUME B':'COSTUME A'),32,h-18);
- o.t.needsUpdate=true;
+const stage=window.studioStage;
+function drawPreview(o,kind,state=stage.at("opening",0)){
+ let c=o.ctx,w=o.canvas.width,h=o.canvas.height;c.fillStyle='#0c2030';c.fillRect(0,0,w,h);c.fillStyle='#25465a';c.fillRect(0,0,w,66);
+ c.fillStyle='#f5cb82';c.font='bold 29px sans-serif';c.fillText(kind.toUpperCase(),25,43,w-270);c.fillStyle='#c5e0ec';c.font='21px sans-serif';c.fillText('CAT AND FISH',w-215,42);
+ stage.draw(c,state,18,75,w-36,h-130);
+ c.fillStyle='#a9dbe4';c.font='bold 22px sans-serif';c.fillText(state.caption,25,h-20,w-50);o.t.needsUpdate=true;
 }
+
 for(let i=0;i<3;i++){let x=-7+i*7;let room=['ANIMATION','QUALITY CONTROL','EDITING SUITE'][i]; let p=cluster(x,-7.95);rug(x,-6.2,4.3,4.1,i===1?'#66554c':'#304b58');desk(p,3.6,1.12);let prev=texture(1024,576,()=>{});drawPreview(prev,room);screenTextures.push(prev);monitor(p,-.82,-.21,1.46,.85,prev.t,-.04);referenceScreens[i+3]=textScreen(room,i===0?'Event • sequence • repeat':i===1?'Test • identify • repair':'Backdrop • scene • sound');monitor(p,.85,-.20,1.45,.85,referenceScreens[i+3].t,.04);accessories(p);deskSign(p,room);plaque(p,room,0,3.03,-.4,3.08,.39);chair(p,1.24,1.23);lowCabinet(p,-2.6,-.07,1.1);lamp(p,1.49,-.28);plant(p,2.05,.34,1.05);accent(p,3.3);actor(p,i+3,-2.08,.50,.12);taskProp(p,1.22,.27,i===1?warmGlow:cyan)}
 // Backwall storage, studio posters and acoustic panels.
 for(let x=-9;x<=9;x+=3){box(group,x,1.45,-11.44,2.55,2.5,.20,mat(x%2?'#2a3e48':'#3b4e53'));for(let k=0;k<8;k++){box(group,x-1.05+k*.3,2.45,-11.31,.13,.65,.08,oak)}}
 for(let x of [-10.5,-3.5,3.5,10.5]){let shelf=cluster(x,-10.57);lowCabinet(shelf,0,0,1.9,.95);box(shelf,0,1.50,-.1,1.96,.055,.37,oakLight);for(let k=0;k<5;k++)box(shelf,-.75+k*.27,1.68,-.07,.19,.32,.26,[amber,cream,steel,terra,leaf][k]);plant(shelf,.85,.25,.7)}
 // Screening theatre: actual seats, a screen and floor-level aisle.
-rug(8.75,4.02,5.5,6.8,'#343d47');const theatre=cluster(11.3,4.0,-Math.PI/2);box(theatre,0,2.0,0,6.5,3.9,.18,black);const finalScreen=texture(1024,576,()=>{});drawPreview(finalScreen,'SCREENING ROOM',65,false,true);box(theatre,0,2.05,.15,5.55,3.16,.13,steel);panel(theatre,0,2.05,.225,5.40,3.02,colorTex(finalScreen.t,.65));referenceScreens[6]=finalScreen;plaque(theatre,'SCREENING & EDUCATION',0,3.83,.17,3.8,.32);
+rug(8.75,4.02,5.5,6.8,'#343d47');const theatre=cluster(11.3,4.0,-Math.PI/2);box(theatre,0,2.0,0,6.5,3.9,.18,black);const finalScreen=texture(1024,576,()=>{});drawPreview(finalScreen,'SCREENING ROOM',stage.at('story',.98));box(theatre,0,2.05,.15,5.55,3.16,.13,steel);panel(theatre,0,2.05,.225,5.40,3.02,colorTex(finalScreen.t,.65));/* Keep the theatre screen playing the story, not static reference art. */plaque(theatre,'SCREENING & EDUCATION',0,3.83,.17,3.8,.32);
 for(let x of [8.0,9.55])for(let z of [2.3,4.05,5.8]){let p=cluster(x,z,-Math.PI/2);box(p,0,.44,0,.86,.27,.82,mat('#814b42'));box(p,0,.97,.36,.86,.92,.17,mat('#814b42'));for(let a of [-1,1])box(p,a*.44,.67,.01,.13,.17,.80,black);box(p,0,.20,0,.67,.25,.63,black)}
 const portfolio=cluster(9.65,8.2,-Math.PI/2);desk(portfolio,2.7,.85);guideScreens[7]=textScreen('Classroom transfer','Plan • assess • adapt');monitor(portfolio,0,-.22,1.55,.85,guideScreens[7].t);referenceScreens[7]=guideScreens[7];accessories(portfolio);plaque(portfolio,'EDUCATION LAB',0,2.65,-.4,2.4,.34);chair(portfolio,.8,1.24);plant(group,10.9,9.9,1.5);accent(portfolio,2.4);actor(portfolio,7,1.52,.42,-.10);actor(theatre,6,-2.83,.82,.15);
 plant(group,-10.7,-9.4,1.2);plant(group,10.65,-9.6,1.35);
@@ -139,7 +137,7 @@ const shots=[
  {p:[-7.55,1.68,-4.05],l:[-7.65,1.68,-7.95],h:[-7.82,1.5,-7.99],via:[],name:'Animation monitor'},
  {p:[-.55,1.68,-4.05],l:[-.65,1.68,-7.95],h:[-.82,1.50,-7.99],via:[],name:'Quality control monitor'},
  {p:[6.45,1.68,-4.05],l:[6.35,1.68,-7.95],h:[6.18,1.50,-7.99],via:[],name:'Editing monitor'},
- {p:[4.82,1.70,4.2],l:[10.9,1.93,4.25],h:[11.05,2.0,4.0],via:[[5.0,1.66,-1.0]],name:'Screening display'},
+ {p:[5.55,2.05,4.2],l:[10.9,2.25,4.0],h:[11.05,2.0,4.0],via:[[5.0,1.66,-1.0]],name:'Screening display'},
  {p:[5.95,1.68,8.02],l:[9.65,1.64,8.25],h:[9.51,1.50,8.20],via:[[5.2,1.66,7.48]],name:'Classroom transfer terminal'}
 ];
 let speaking=false,mouthLevel=0;let ix=0,focused=false,flight=null,cinematic=null,pausedAt=0,entering=false,marker=document.getElementById('hotspot'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,arrived=0;
@@ -158,12 +156,12 @@ function go(id,focus=false,instant=false){id=Math.max(0,Math.min(7,id));let shot
  flight={start:performance.now(),length:introTravel?1850:focus||id===was?850:2100+Math.min(1350,curve.getLength()*65),curve,from:look.clone(),to:target};return flight.length;
 }
 function screenGuide(o,title,subtitle,items,idx){if(!o)return;let c=o.ctx,w=o.canvas.width,h=o.canvas.height;c.fillStyle='#102338';c.fillRect(0,0,w,h);c.fillStyle='#294b62';c.fillRect(0,0,w,88);c.fillStyle='#f2b967';c.font='bold 32px sans-serif';c.fillText(title.toUpperCase(),36,55);c.fillStyle='#c1dfeb';c.font='25px sans-serif';c.fillText(subtitle,36,133);for(let j=0;j<items.length;j++){let y=175+j*88;c.fillStyle=j===idx?'#217f8b':'#1f3f54';c.fillRect(36,y,w-72,68);c.fillStyle=j===idx?'#ffe2a7':'#c8dae3';c.font='bold 28px sans-serif';c.fillText((j+1)+'  '+items[j],58,y+43)}o.t.needsUpdate=true}
-function editScene(o,progress){drawPreview(o,'EDITING SUITE',38,false,false);if(progress>.42){let c=o.ctx,w=o.canvas.width,h=o.canvas.height;c.fillStyle='#e5c2a3';c.fillRect(28,100,w-56,h-150);c.fillStyle='#748c78';c.fillRect(28,h-156,w-56,105);for(let j=0;j<8;j++){let x=55+j*123;c.save();c.translate(x,150);c.fillStyle=['#b75465','#e9ac52','#497a9e','#3e997e'][j%4];c.beginPath();c.moveTo(0,0);c.lineTo(65,0);c.lineTo(30,49);c.closePath();c.fill();c.restore()}c.fillStyle='#264257';c.font='bold 39px sans-serif';c.fillText('COMMUNITY CELEBRATION',120,282);c.font='23px sans-serif';c.fillText('New backdrop • new scene',120,328);o.t.needsUpdate=true}}
-function playBeat(id,beat,duration){
- cinematic={id,beat,start:performance.now(),duration:Math.max(1,duration),last:-1};pausedAt=0;
+
+function playBeat(id,beat,duration,track=""){
+ cinematic={id,beat,start:performance.now(),duration:Math.max(1,duration),track,last:-1};pausedAt=0;
  const shot=shots[id]; const actor=actors[id],target=vec(shot.l);const dest=vec(shot.p);
- if(beat===0&&actor){actor.root.getWorldPosition(target);target.y=1.6;target.lerp(vec(shot.l),.34);let dir=target.clone().sub(dest).normalize();dest.addScaledVector(dir,.16)}
- else{let dir=target.clone().sub(dest).normalize();dest.addScaledVector(dir,.40)}
+ if(beat===0&&actor&&id!==6){actor.root.getWorldPosition(target);target.y=1.6;target.lerp(vec(shot.l),.34);let dir=target.clone().sub(dest).normalize();dest.addScaledVector(dir,.16)}
+ else{let dir=target.clone().sub(dest).normalize();dest.addScaledVector(dir,.48);if([3,4,5].includes(id)){target.x+=beat%2===0?.64:-.55;target.y=1.48;dest.x+=beat%2===0?.15:-.12}if(id===2)target.y=1.86;if(id===6)target.y=2.28}
  let curve=new T.CatmullRomCurve3([camera.position.clone(),dest],false,'centripetal');flight=reduced?null:{start:performance.now(),length:Math.min(1250,duration*.23),curve,from:look.clone(),to:target};
  if(reduced){camera.position.copy(dest);look.copy(target);camera.lookAt(look)}
 }
@@ -183,17 +181,20 @@ function setReference(id,img,title,source){
  const o=referenceScreens[id];if(!o)return;if(!originalScreens.has(id))originalScreens.set(id,o.ctx.getImageData(0,0,o.canvas.width,o.canvas.height));
  activeReference={id,img,title,source};if(img.complete)drawReference();else img.addEventListener("load",()=>{if(activeReference?.img===img)drawReference()},{once:true});
 }
-function cinematicTick(tm){let c=cinematic;if(!c)return;let q=Math.max(0,Math.min(1,(tm-c.start)/c.duration)),n=Math.floor(q*4);if(c.id===2){boardFrames.forEach((f,i)=>f.visible=c.beat===0?i===Math.min(3,n):i<=Math.min(3,n))}
- if(tm-c.last<135)return;c.last=tm;
- if(c.id===0)screenGuide(guideScreens[0],'production assignment','From narrative to digital story',['Read & select a scene','Plan the storyboard','Animate, test, share'],Math.min(2,Math.floor(q*3)));
- if(c.id===1)screenGuide(guideScreens[1],'story producer','Find a meaningful small moment',['Ana notices the dry flower','Ana asks Jordan for water','They water the flower together'],Math.min(2,Math.floor(q*3)));
- if(c.id===3)drawPreview(screenTextures[0],'ANIMATION DEMO',14+q*18,Math.floor(q*6)%2===1,false);
- if(c.id===4){let take=Math.min(1,Math.floor(q*2)),f=(q*2)%1;drawPreview(screenTextures[1],take===0?'QUALITY CONTROL / TAKE A':'QUALITY CONTROL / TAKE B',14+take*36+f*36,Math.floor(q*12)%2===1,false)}
- if(c.id===5)editScene(screenTextures[2],q);
- if(c.id===6)drawPreview(finalScreen,'SCREENING ROOM',14+q*56,Math.floor(q*8)%2===1,q>.84);
- if(c.id===7)screenGuide(guideScreens[7],'classroom transfer','Apply the workflow',['Define a content objective','Plan computing evidence','Choose learner supports'],Math.min(2,Math.floor(q*3)));
+function cinematicTick(tm){
+ const c=cinematic;if(!c)return;const q=Math.max(0,Math.min(1,(tm-c.start)/c.duration)),n=Math.min(4,Math.floor(q*5));
+ if(c.id===2)boardFrames.forEach((f,i)=>f.visible=c.beat===1?i===n:c.beat===2?i<=n:false);
+ if(tm-c.last<115&&q<1)return;c.last=tm;
+ let state=stage.at(c.track||"opening",q);
+ if(c.id===0){screenGuide(guideScreens[0],"Production assignment","From narrative to digital story",["Read & select a small moment","Plan five shots","Program, test, assess"],Math.min(2,Math.floor(q*3)))}
+ if(c.id===1)screenGuide(guideScreens[1],"Story producer","Select the ending",["Cat sees the fish","Cat eats the fish","Family sends Cat outside"],Math.min(2,Math.floor(q*3)));
+ if(c.id>=3&&c.id<=5)drawPreview(screenTextures[c.id-3],["ANIMATION WORKSTATION","QUALITY CONTROL","EDITING SUITE"][c.id-3],state);
+ if(c.id===6)drawPreview(finalScreen,"SCREENING ROOM",stage.at(c.track||"story",q));
+ if(c.id===7)screenGuide(guideScreens[7],"Classroom transfer","Apply the workflow",["Define a content objective","Plan computing evidence","Choose learner supports"],Math.min(2,Math.floor(q*3)));
  drawReference();
 }
+function finishBeat(){if(cinematic){cinematicTick(cinematic.start+cinematic.duration);cinematic=null;}}
+
 function setPaused(value){const now=performance.now();if(value&&!pausedAt)pausedAt=now;else if(!value&&pausedAt){const delta=now-pausedAt;if(flight)flight.start+=delta;if(cinematic)cinematic.start+=delta;pausedAt=0}}
 const proj=new T.Vector3();
 let last=0;
@@ -204,7 +205,7 @@ function frame(tm){
  if(flight){let q=Math.min(1,(tm-flight.start)/flight.length),ease=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;camera.position.copy(flight.curve.getPoint(ease));look.copy(flight.from).lerp(flight.to,ease);camera.lookAt(look);if(q===1){flight=null;arrived=tm}}
  renderer.render(scene,camera);
  if(marker){
- const active=focused&&!flight&&document.getElementById('experience').dataset.phase==='work'&&(ix===3||ix===4);
+ const active=focused&&!flight&&document.getElementById('experience').dataset.phase==='work'&&(ix===3||ix===4||ix===5);
  const btn=document.getElementById('run');let r=container.getBoundingClientRect();proj.copy(vec(shots[ix].h)).project(camera);let x=(proj.x*.5+.5)*r.width,y=(-proj.y*.5+.5)*r.height;
  const vis=active&&btn&&!btn.disabled&&proj.z<1&&x>35&&x<r.width-35&&y>65&&y<r.height-130;
  marker.hidden=!active;marker.style.left=Math.min(r.width-75,Math.max(75,x))+'px';marker.style.top=Math.min(r.height-125,Math.max(75,y))+'px';marker.classList.toggle('visible',!!vis);
@@ -213,6 +214,8 @@ function frame(tm){
 
 }
 renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.studioWorld={go,introPose,playBeat,stopScene,setPaused,setVoicing(value){speaking=value;if(!value)mouthLevel=0},setMouth(value){mouthLevel=value},showPreview:(station,pos,flap,complete)=>{let n=Math.max(0,Math.min(2,station-3));drawPreview(screenTextures[n],['ANIMATION','QUALITY CONTROL','EDITING SUITE'][n],pos,flap,complete)},setReduced:(value)=>{reduced=value;if(value)go(ix,focused,true)},setReference,clearReference,available:true};
+window.studioWorld={go,introPose,playBeat,finishBeat,stopScene,setPaused,setVoicing(value){speaking=value;if(!value)mouthLevel=0},setMouth(value){mouthLevel=value},
+ showStage:(station,state)=>{if(station>=3&&station<=5)drawPreview(screenTextures[station-3],['ANIMATION WORKSTATION','QUALITY CONTROL','EDITING SUITE'][station-3],state);else if(station===6)drawPreview(finalScreen,'SCREENING ROOM',state)},
+ setReduced:(value)=>{reduced=value;if(value)go(ix,focused,true)},setReference,clearReference,available:true};
 container.dataset.ready='true';
 window.dispatchEvent(new Event('studio-world-ready'));

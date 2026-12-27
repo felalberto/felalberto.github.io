@@ -133,3 +133,79 @@
 @media(max-height:580px) and (orientation:landscape){.visual-reference{width:32vw;top:60px;max-height:calc(100dvh - 100px)}.visual-picture img{max-height:115px}.dialogue{left:10px;transform:none;width:60vw;bottom:18px}.visual-reference .visual-source{font-size:10px}.mission-hud{top:58px}.dialogue p{font-size:13px}.dialogue h1{font-size:18px}.dialogue button{font-size:11px}}
 @media(max-height:670px) and (orientation:portrait){.visual-reference{top:130px;max-height:205px}.visual-picture img{max-height:95px}.dialogue p{font-size:14px}.dialogue h1{font-size:18px}}
 .studio-map-link{display:block;color:#a6e8ed;font-size:13px;margin:10px 0 14px;text-decoration:underline}
+
+/* V2 — source-led guided studio, with readable speech bubbles and live source-stage checkpoints. */
+.dialogue{border:1px solid #99e3ef73;border-top:3px solid #91e4ee;border-radius:17px;background:linear-gradient(118deg,#0a2234fa,#0b1b2df7);padding:15px 20px 16px;box-shadow:0 14px 40px #0009;max-width:760px;overflow:visible}
+.dialogue::before{content:"";position:absolute;left:34px;top:-13px;width:18px;height:18px;transform:rotate(45deg);background:#112f43;border-left:1px solid #91e4ee;border-top:1px solid #91e4ee;z-index:-1}
+.dialogue h1{font-size:clamp(20px,2.5vw,26px);margin:6px 0 6px}
+.dialogue p{font-size:17px;line-height:1.48;color:#edf6fa}
+.dialogue-ident{font-size:13px;letter-spacing:.6px}
+#dialogueNext{background:#f6c878;color:#152638;font-weight:800;border-color:#f6c878}
+#sceneProgress{transition:width .1s linear}
+.visual-reference{width:min(420px,34vw);top:86px;right:20px;max-height:calc(100dvh - 295px);border-radius:9px;border:1px solid #80c7d480;box-shadow:0 8px 32px #000a}
+.visual-picture img{max-height:min(300px,calc(100dvh - 340px));object-fit:contain;width:100%}
+.visual-source{font-size:12px;line-height:1.25}
+.experience[data-task=lab] .device{max-height:calc(100dvh - 125px);width:min(950px,100%)}
+.experience[data-task=lab] .work-shell{justify-content:flex-end;align-items:flex-end;padding:0 24px;inset:85px 0 27px}
+.lab-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1.15fr);gap:18px;align-items:start}
+.lab-stage{position:relative;overflow:hidden;border:1px solid #7397b2;border-radius:9px;background:#142c41;aspect-ratio:4/3;width:100%;box-shadow:0 8px 22px #0004}
+.lab-stage img{width:100%;height:100%;object-fit:contain;display:block}
+#stageBubble{position:absolute;top:52%;left:24%;max-width:58%;color:#18222c;background:#fff;border-radius:10px;font-weight:730;padding:7px 9px;font-size:14px;box-shadow:0 3px 5px #0004}
+.stage-note{font-size:15px;line-height:1.4;min-height:42px;margin:8px 0;color:#aeeaf3;font-weight:700}
+.lab-left .mini{background:#23647b;border-color:#83c7da;color:#fff;width:100%;min-height:40px}
+.lab-right .options{grid-template-columns:1fr;gap:7px}
+.lab-right h1{font-size:21px;line-height:1.25;margin:0 0 8px}
+.lab-right .option{min-height:44px;padding:9px;font-size:14px;align-items:flex-start}
+.option-copy{display:grid;gap:5px;min-width:0}
+.choice-block{display:block;max-height:45px;max-width:min(235px,100%);width:auto;object-fit:contain;object-position:left center;border-radius:3px}
+.reference-thumb{display:flex;align-items:center;gap:9px;text-align:left;background:#0c2032;border:1px solid #538398;border-radius:6px;color:#c7e9f3;min-width:0;padding:6px;cursor:zoom-in}
+.reference-thumb img{max-width:100%;height:auto;max-height:145px;object-fit:contain}
+.reference-thumb span{font-size:13px;font-weight:700}
+.lab-right .reference-thumb{width:100%;margin:4px 0 9px}
+.lab-right .reference-thumb img{max-width:48%;max-height:68px}
+.question-reference .reference-thumb{max-width:100%;margin-bottom:10px;min-height:46px}
+.question-reference .reference-thumb img{max-width:50%;max-height:100px}
+.experience[data-task=choice] .device{max-height:min(65vh,calc(100dvh - 150px))}
+.experience[data-task=sequence] .device{max-height:min(70vh,calc(100dvh - 135px))}
+.shot-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.shot-options button{min-width:0;padding:5px;display:flex;flex-direction:column;gap:6px;background:#17364b;border:1px solid #6490a8;border-radius:7px;text-align:left;color:#e5f0fa;font-size:13px;line-height:1.2;align-items:stretch}
+.shot-options button:hover:not(:disabled){border-color:#f9ca85}
+.shot-options img,.shot-order img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+.shot-order{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:12px 0;min-height:26px;padding-left:21px}
+.shot-order li{padding:4px;background:#223c50;border-radius:5px;font-size:12px;font-weight:650;border:1px solid #76bbc8}
+.shot-order li::marker{font-weight:800;color:#f6c878}
+.experience[data-task=plan] .device{max-height:72vh}
+#form textarea{min-height:46px}
+#form .field label{font-size:14px}
+#form .field{margin:9px 0}
+.reference a{color:#a8efff}
+@media(min-width:1100px){.experience[data-task=lab] .device{width:min(880px,70vw)}.experience[data-task=lab] .lab-stage{max-height:260px}.experience[data-task=choice] .device{width:min(850px,75vw)}}
+@media(max-width:720px){
+ .dialogue{bottom:24px;width:calc(100% - 20px);padding:12px 13px;border-radius:12px}
+ .dialogue p{font-size:16px;line-height:1.35}
+ .dialogue-ident{font-size:11px}
+ .visual-reference{top:133px;right:9px;width:min(320px,80vw);max-height:calc(100dvh - 360px)}
+ .visual-picture img{max-height:min(206px,calc(100dvh - 408px))}
+ .visual-source{font-size:11px;line-height:1.2}
+ .experience[data-task=lab] .work-shell{inset:auto 0 20px;padding:0 9px}
+ .experience[data-task=lab] .device{max-height:min(76vh,calc(100dvh - 115px))}
+ .lab-layout{display:flex;flex-direction:column;gap:10px}
+ .lab-left,.lab-right{width:100%}
+ .lab-left{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(100px,1fr);gap:8px;align-items:center}
+ .lab-stage{grid-row:span 2;max-height:138px}
+ .lab-left .stage-note{font-size:12px;min-height:0;margin:0}
+ .lab-left .mini{padding:7px 5px;min-height:35px;font-size:12px}
+ .lab-left .simhint{grid-column:span 2;margin:0;font-size:11px}
+ .lab-right h1{font-size:18px}
+ .lab-right .reference-thumb img{max-height:52px}
+ .lab-right .choice-block{max-height:34px;max-width:150px}
+ .lab-right .option{min-height:40px;font-size:13px;padding:6px}
+ .shot-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .shot-options button{font-size:11px}
+ .shot-order{gap:5px;padding-left:15px}
+ .shot-order li{font-size:10px;padding:3px}
+ .experience[data-task=choice] .device,.experience[data-task=sequence] .device{max-height:min(72vh,calc(100dvh - 115px))}
+ .question-reference .reference-thumb img{max-height:70px}
+}
+@media(max-height:640px) and (orientation:landscape){.visual-reference{top:58px;width:37vw;right:10px;max-height:calc(100dvh - 93px)}.visual-picture img{max-height:calc(100dvh - 155px)}.dialogue{left:10px;transform:none;width:56vw;bottom:17px}.dialogue p{font-size:15px}.dialogue h1{font-size:18px}.lab-layout{grid-template-columns:minmax(180px,1fr) minmax(240px,1.2fr)}.lab-stage{max-height:190px}}
+@media(min-width:1000px){.experience[data-station="6"] .visual-reference{left:23px;right:auto;top:175px;width:min(310px,25vw)}.experience[data-station="6"] .visual-picture img{max-height:210px}}
