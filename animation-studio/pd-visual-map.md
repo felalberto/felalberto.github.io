@@ -1,6 +1,6 @@
-# CodeBronx Animation Studio — Version 3 master instructional storyboard
+# CodeBronx Animation Studio — Version 4 master instructional storyboard
 
-**Guided e-learning:** Eight departments, on-rails POV. This is the implemented scene and checkpoint blueprint; review panel excluded.
+**Guided e-learning:** Eight departments, on-rails POV. Learners can look around from a fixed position during narration using mouse drag, touch swipe, or arrow keys; Face guide restores the instructional framing. New scenes and checkpoints retain guided camera control. This is the implemented scene and checkpoint blueprint; review panel excluded.
 
 ## Source anchors
 - Day 1: project breakdown and original Cat and Fish model.

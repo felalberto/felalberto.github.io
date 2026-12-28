@@ -233,3 +233,12 @@
 }
 
 @media(min-width:1000px){.experience[data-station="7"] .visual-reference{left:23px;right:auto;top:175px;width:min(310px,25vw)}}
+
+/* Fixed-position free look: the transparent scene surface stays below instructional UI. */
+#lookSurface{position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab;outline:none}
+#lookSurface[hidden]{display:none!important}
+#lookSurface.dragging{cursor:grabbing}
+#lookSurface:focus-visible{outline:2px solid #81e3ed;outline-offset:-4px}
+#lookReset.looking-away{color:#f9d58d;border-color:#f9d58d;background:#293a43}
+#lookReset:disabled{opacity:.55;cursor:default}
+@media(max-width:720px){.dialogue-buttons{flex-wrap:wrap;gap:6px}.scene-controls{flex-wrap:wrap;justify-content:flex-end;margin-left:auto;gap:5px}.dialogue-buttons .secondary{padding:6px 8px}}

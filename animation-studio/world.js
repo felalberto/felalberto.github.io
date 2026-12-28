@@ -129,7 +129,7 @@ const posters=texture(1024,576,(c,w,h)=>{c.fillStyle='#18293f';c.fillRect(0,0,w,
 const entrance=cluster(5.1,11.43,Math.PI);box(entrance,0,2.06,0,3.38,1.95,.11,black);panel(entrance,0,2.06,.063,3.24,1.81,colorTex(posters.t,.3));
 // Small practical lighting distinguishing work areas, without changing the rail.
 for(let [x,z,color] of [[-8,6,'#e7b677'],[-8,0,'#ffc88f'],[-7,-7,'#54a8d5'],[0,-7,'#cf9adb'],[7,-7,'#669fca'],[9,4,'#d99a77']]){const l=new T.PointLight(color,10,6.8,2);l.position.set(x,2.6,z);scene.add(l)}
-// Guided first-person camera positions and world-space hotspots. No navigation controls.
+// Guided first-person positions and hotspots. Learners can rotate, but never translate the camera.
 const shots=[
  {p:[-.50,1.68,10.65],l:[-.55,1.67,6.95],h:[.76,1.52,6.82],via:[[0,1.66,10.3]],name:'Briefing terminal'},
  {p:[-5.85,1.68,6.6],l:[-9.15,1.60,6.55],h:[-9.0,1.50,6.66],via:[[-5.2,1.66,9.2]],name:'Story script'},
@@ -143,10 +143,50 @@ const shots=[
 let speaking=false,mouthLevel=0,guideFraming=null;let ix=0,focused=false,flight=null,cinematic=null,pausedAt=0,entering=false,marker=document.getElementById('hotspot'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,arrived=0;
 const vec=a=>new T.Vector3(...a);
 camera.position.copy(vec(shots[0].p));camera.lookAt(vec(shots[0].l));let look=vec(shots[0].l);
-function updateSize(){let r=container.getBoundingClientRect();let w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?76:64;camera.updateProjectionMatrix();if(guideFraming){applyGuideFraming(guideFraming.id,false)}}
+// Free look changes only the camera quaternion. The guided rail retains its position and target.
+const experience=document.getElementById("experience"),lookSurface=document.getElementById("lookSurface"),lookReset=document.getElementById("lookReset"),sceneHint=document.getElementById("sceneHint");
+const freeLook={available:false,away:false,dirty:false,pointer:null,x:0,y:0,yaw:0,pitch:0};
+const lookEuler=new T.Euler(0,0,0,"YXZ");
+function setLookAvailable(value){
+ freeLook.available=value;lookSurface.hidden=!value;lookSurface.tabIndex=value?0:-1;lookReset.disabled=!value;
+ if(value){lookReset.hidden=false;sceneHint.textContent="Drag or swipe to look around · Position locked"}
+ if(!value){if(freeLook.pointer!==null&&lookSurface.hasPointerCapture(freeLook.pointer))lookSurface.releasePointerCapture(freeLook.pointer);freeLook.pointer=null;lookSurface.classList.remove("dragging");}
+}
+function resetLook(){
+ if(freeLook.away){camera.lookAt(look);freeLook.dirty=true}
+ freeLook.away=false;experience.dataset.looking="guide";lookReset.classList.remove("looking-away");
+}
+function prepareLook(){resetLook();setLookAvailable(false);lookReset.hidden=false;sceneHint.textContent="Camera moving · follow the studio team";}
+function rotateLook(dx,dy){
+ if(!freeLook.available||experience.dataset.phase!=="scene"||flight)return;
+ if(!freeLook.away){lookEuler.setFromQuaternion(camera.quaternion,"YXZ");freeLook.yaw=lookEuler.y;freeLook.pitch=lookEuler.x;}
+ freeLook.yaw=T.MathUtils.euclideanModulo(freeLook.yaw+dx+Math.PI,2*Math.PI)-Math.PI;
+ freeLook.pitch=T.MathUtils.clamp(freeLook.pitch+dy,-Math.PI*65/180,Math.PI*65/180);
+ camera.quaternion.setFromEuler(lookEuler.set(freeLook.pitch,freeLook.yaw,0,"YXZ"));
+ freeLook.away=true;freeLook.dirty=true;experience.dataset.looking="around";lookReset.classList.add("looking-away");
+}
+lookSurface.addEventListener("pointerdown",e=>{
+ if(!freeLook.available||freeLook.pointer!==null||e.button!==0)return;
+ freeLook.pointer=e.pointerId;freeLook.x=e.clientX;freeLook.y=e.clientY;lookSurface.setPointerCapture(e.pointerId);lookSurface.classList.add("dragging");lookSurface.focus({preventScroll:true});e.preventDefault();
+});
+lookSurface.addEventListener("pointermove",e=>{
+ if(freeLook.pointer!==e.pointerId)return;
+ const dx=e.clientX-freeLook.x,dy=e.clientY-freeLook.y;
+ freeLook.x=e.clientX;freeLook.y=e.clientY;
+ if(dx||dy)rotateLook(dx*.005,dy*.005);
+});
+function endLookPointer(e){if(freeLook.pointer===e.pointerId){freeLook.pointer=null;lookSurface.classList.remove("dragging")}}
+for(const name of ["pointerup","pointercancel","lostpointercapture"])lookSurface.addEventListener(name,endLookPointer);
+lookSurface.addEventListener("keydown",e=>{
+ const directions={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.10],ArrowDown:[0,-.10]};
+ if(directions[e.key]){e.preventDefault();rotateLook(...directions[e.key]);}
+ else if(e.key==="Home"||e.key==="Escape"){e.preventDefault();resetLook();}
+});
+lookReset.addEventListener("click",resetLook);
+function updateSize(){let r=container.getBoundingClientRect();let w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?76:64;camera.updateProjectionMatrix();if(guideFraming){applyGuideFraming(guideFraming.id,freeLook.away||!!flight)}freeLook.dirty=true}
 new ResizeObserver(updateSize).observe(container);updateSize();
-function introPose(){clearGuideFraming();entering=true;camera.position.set(3.2,1.68,10.78);look.set(-.6,1.62,6.85);camera.lookAt(look);flight=null}
-function go(id,focus=false,instant=false){clearGuideFraming();id=Math.max(0,Math.min(7,id));let shot=shots[id],dest=vec(shot.p),target=vec(shot.l);let was=ix;ix=id;focused=focus;
+function introPose(){resetLook();setLookAvailable(false);lookReset.hidden=true;clearGuideFraming();entering=true;camera.position.set(3.2,1.68,10.78);look.set(-.6,1.62,6.85);camera.lookAt(look);flight=null}
+function go(id,focus=false,instant=false){resetLook();setLookAvailable(false);lookReset.hidden=true;if(experience.dataset.phase==="scene")sceneHint.textContent="Camera moving · follow the studio team";clearGuideFraming();id=Math.max(0,Math.min(7,id));let shot=shots[id],dest=vec(shot.p),target=vec(shot.l);let was=ix;ix=id;focused=focus;
  if(focus){let direction=target.clone().sub(dest).normalize();dest.addScaledVector(direction,Math.min(1.03,dest.distanceTo(target)*.24));if(container.clientWidth/container.clientHeight<.85)target.y-=.55}
  if(instant||reduced){camera.position.copy(dest);look.copy(target);camera.lookAt(look);flight=null;arrived=performance.now();return 0}
  const points=[camera.position.clone()];let introTravel=entering;entering=false;
@@ -189,15 +229,16 @@ function applyGuideFraming(id,move=true){
  return {dest,target}
 }
 function playBeat(id,beat,duration,track=""){
+ prepareLook();
  cinematic={id,beat,start:performance.now(),duration:Math.max(1,duration),track,last:-1};pausedAt=0;
  const pose=applyGuideFraming(id);
  const dest=pose?.dest||vec(shots[id].p),target=pose?.target||vec(shots[id].l);
  let curve=new T.CatmullRomCurve3([camera.position.clone(),dest],false,'centripetal');flight=reduced?null:{start:performance.now(),length:Math.min(950,duration*.16),curve,from:look.clone(),to:target};
- if(reduced){camera.position.copy(dest);look.copy(target);camera.lookAt(look)}
+ if(reduced){camera.position.copy(dest);look.copy(target);camera.lookAt(look);setLookAvailable(true);freeLook.dirty=true}
 }
-const dialogueResize=new ResizeObserver(()=>{if(guideFraming&&!flight&&document.getElementById("experience").dataset.phase==="scene")applyGuideFraming(guideFraming.id,false)});
+const dialogueResize=new ResizeObserver(()=>{if(guideFraming&&!flight&&document.getElementById("experience").dataset.phase==="scene"){applyGuideFraming(guideFraming.id,freeLook.away);freeLook.dirty=true}});
 dialogueResize.observe(document.getElementById("dialogue"));dialogueResize.observe(document.getElementById("visualReference"));
-function stopScene(){cinematic=null;pausedAt=0;boardFrames.forEach(f=>f.visible=false)}
+function stopScene(){resetLook();setLookAvailable(false);lookReset.hidden=true;cinematic=null;pausedAt=0;boardFrames.forEach(f=>f.visible=false)}
 const originalScreens=new Map();let activeReference=null;
 function drawReference(){
  if(!activeReference)return;const {id,img,title,source}=activeReference,o=referenceScreens[id];if(!o||!img.complete||!img.naturalWidth)return;
@@ -232,10 +273,10 @@ const proj=new T.Vector3();
 let last=0;
 function frame(tm){
  requestAnimationFrame(frame);
- if(pausedAt)return;if(!flight&&!cinematic&&tm-last<90)return;if(!flight&&cinematic&&tm-last<42)return;last=tm;
+ if(pausedAt){if(freeLook.dirty){renderer.render(scene,camera);freeLook.dirty=false}return}if(!freeLook.dirty&&!flight&&!cinematic&&tm-last<90)return;if(!freeLook.dirty&&!flight&&cinematic&&tm-last<42)return;last=tm;
  cinematicTick(tm);for(let j=0;j<actors.length;j++)actors[j]?.update(tm/1000,!!cinematic&&cinematic.id===j,cinematic?.beat||0,!!cinematic&&speaking,cinematic?Math.min(1,(tm-cinematic.start)/cinematic.duration):1,mouthLevel);
- if(flight){let q=Math.min(1,(tm-flight.start)/flight.length),ease=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;camera.position.copy(flight.curve.getPoint(ease));look.copy(flight.from).lerp(flight.to,ease);camera.lookAt(look);if(q===1){flight=null;arrived=tm}}
- renderer.render(scene,camera);
+ if(flight){let q=Math.min(1,(tm-flight.start)/flight.length),ease=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;camera.position.copy(flight.curve.getPoint(ease));look.copy(flight.from).lerp(flight.to,ease);camera.lookAt(look);if(q===1){flight=null;arrived=tm;if(guideFraming&&experience.dataset.phase==="scene")setLookAvailable(true)}}
+ renderer.render(scene,camera);freeLook.dirty=false;
  if(marker){
  const active=focused&&!flight&&document.getElementById('experience').dataset.phase==='work'&&(ix===3||ix===4||ix===5);
  const btn=document.getElementById('run');let r=container.getBoundingClientRect();proj.copy(vec(shots[ix].h)).project(camera);let x=(proj.x*.5+.5)*r.width,y=(-proj.y*.5+.5)*r.height;
@@ -248,6 +289,6 @@ function frame(tm){
 renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
 window.studioWorld={go,introPose,playBeat,finishBeat,stopScene,setPaused,setVoicing(value){speaking=value;if(!value)mouthLevel=0},setMouth(value){mouthLevel=value},
  showStage:(station,state)=>{if(station>=3&&station<=5)drawPreview(screenTextures[station-3],['ANIMATION WORKSTATION','QUALITY CONTROL','EDITING SUITE'][station-3],state);else if(station===6)drawPreview(finalScreen,'SCREENING ROOM',state)},
- setReduced:(value)=>{reduced=value;if(value){if(guideFraming){flight=null;applyGuideFraming(guideFraming.id,false)}else go(ix,focused,true)}},setReference,clearReference,available:true};
+ setReduced:(value)=>{reduced=value;if(value){if(guideFraming){flight=null;applyGuideFraming(guideFraming.id,freeLook.away);if(experience.dataset.phase==="scene")setLookAvailable(true);freeLook.dirty=true}else go(ix,focused,true)}},setReference,clearReference,available:true};
 container.dataset.ready='true';
 window.dispatchEvent(new Event('studio-world-ready'));
